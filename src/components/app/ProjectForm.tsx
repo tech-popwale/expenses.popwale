@@ -158,9 +158,9 @@ export function ProjectForm({ project }: { project?: Project }) {
                 <div key={c.key} className="rounded-3xl border border-border p-1.5">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full bg-card py-1.5 pl-5 pr-1.5">
                     <p className="min-w-0 leading-tight"><span className="block truncate">{c.label}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
-                    <Button type="button" variant="outline" size="sm" className="shrink-0 bg-card shadow-none"
+                    <Button type="button" variant="outline" className="h-11 w-24 shrink-0 bg-card px-3 shadow-none sm:w-44" aria-label={`Add ${c.label}`}
                       onClick={() => setRows((rs) => [...rs, { key: nextKey(), expense_category: c.key, name: "", price: "", quantity: "" }])}>
-                      <Plus className="size-4" /> Add {c.label}
+                      <Plus className="size-4" /><span>Add<span className="hidden sm:inline"> {c.label}</span></span>
                     </Button>
                   </div>
                   {list.length > 0 && (
