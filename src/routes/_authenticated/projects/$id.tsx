@@ -1,0 +1,130 @@
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { FinancialSummary } from "@/components/app/FinancialSummary";
+import { projectQuery, projectLabel, deleteProject } from "@/lib/projects";
+import { CATEGORIES, PROJECT_TYPES, entryTotal, formatINR } from "@/lib/calc";
+
+export const Route = createFileRoute("/_authenticated/projects/$id")({
+  head: () => ({ meta: [ { title: "Project Details — Project Ledger" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details — Project Ledger" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
+  loader: async ({ context, params }) => {
+    const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
+    if (!p) throw notFound();
+  },
+  notFoundComponent: () => <p className="py-10 text-center font-light">Project not found. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
+  errorComponent: () => <p className="py-10 text-center font-light">Could not load this project. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
+  component: View,
+});
+
+function View() {
+  const { id } = Route.useParams();
+  const { data: p } = useSuspenseQuery(projectQuery(id));
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const del = useMutation({
+    mutationFn: () => deleteProject(id),
+    onSuccess: async () => {
+      qc.removeQueries({ queryKey: ["projects", id] });
+      await qc.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Project deleted");
+      void navigate({ to: "/dashboard" });
+    },
+    onError: () => toast.error("Could not delete project"),
+  });
+  if (!p) return null;
+  const type = p.project_type === "other" ? p.other_project_type : PROJECT_TYPES.find((t) => t.key === p.project_type)?.label;
+  const details: [string, string | null | undefined][] = [
+    ["Date", new Date(p.project_timestamp).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })],
+    ["Client Name", p.client_name],
+    ["Phone Number", p.phone_number],
+    ["Address", p.address],
+    ["City", p.city],
+    ["Project Type", type],
+    ["Interior", p.interior === null ? null : p.interior ? "Yes" : "No"],
+    ["Interior Name", p.interior ? p.interior_name : null],
+    ["Total SQFT", p.total_sqft != null ? String(p.total_sqft) : null],
+    ["Source", p.source],
+    ["GST Status", p.gst_status === "with_gst" ? "With GST" : p.gst_status === "without_gst" ? "Without GST" : null],
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> Dashboard</Link>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl tracking-tight sm:text-3xl">{projectLabel(p)}</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">Project amount {formatINR(Number(p.project_amount))}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button asChild className="h-11 flex-1 sm:flex-none"><Link to="/projects/$id/edit" params={{ id }}><Pencil className="size-4" /> Edit Project</Link></Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="h-11" aria-label="Delete project"><Trash2 className="size-4" /></Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+                <AlertDialogDescription>This removes the project and all of its expenses. It cannot be undone.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => del.mutate()}>Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="space-y-6">
+          <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
+            <h2 className="mb-4 text-lg">Project Details</h2>
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {details.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-xs font-light uppercase tracking-wide text-muted-foreground">{k}</dt>
+                  <dd className="mt-0.5 whitespace-pre-wrap break-words">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
+            <h2 className="mb-4 text-lg">Expenses</h2>
+            <div className="space-y-4">
+              {CATEGORIES.map((c) => {
+                const list = p.expenses.filter((e) => e.expense_category === c.key);
+                const total = list.reduce((a, e) => a + entryTotal(e), 0);
+                return (
+                  <div key={c.key} className="rounded-md border border-border">
+                    <div className="flex items-center justify-between gap-3 bg-muted px-3 py-2.5 sm:px-4">
+                      <span>{c.label}</span><span>{formatINR(total)}</span>
+                    </div>
+                    {list.length === 0 ? (
+                      <p className="px-3 py-3 text-sm font-light text-muted-foreground sm:px-4">No entries</p>
+                    ) : (
+                      <ul className="divide-y divide-border text-sm">
+                        {list.map((e) => (
+                          <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-2.5 sm:px-4">
+                            <div className="min-w-0">
+                              <p className="break-words">{e.name}</p>
+                              <p className="font-light text-muted-foreground">{formatINR(Number(e.price))} × {Number(e.quantity)}</p>
+                            </div>
+                            <span className="shrink-0">{formatINR(entryTotal(e))}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+        <div className="lg:sticky lg:top-6"><FinancialSummary amount={p.project_amount} expenses={p.expenses} /></div>
+      </div>
+    </div>
+  );
+}

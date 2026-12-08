@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data access: browser Supabase client with RLS (per-user `user_id` policies); no server functions needed. Why: all data is user-owned and RLS enforces it.
+- Calculations live in `src/lib/calc.ts` with tests in `src/test/calc.test.ts`. Why: one source of truth for totals.
+- Fonts: only Neue Haas Light (300) and Roman (400) via @font-face in styles.css; medium/semibold/bold tokens map to 400. Why: only these two files are provided.
+- Saving a project replaces its expense rows (delete then insert). Why: simple, keeps derived totals consistent.

@@ -1,0 +1,178 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Plus, Search } from "lucide-react";
+import { projectsQuery, projectLabel } from "@/lib/projects";
+import { formatINR, summarize } from "@/lib/calc";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type Sort = "date_desc" | "date_asc" | "amount_desc" | "amount_asc" | "profit_desc" | "profit_asc";
+const SORTS: { key: Sort; label: string }[] = [
+  { key: "date_desc", label: "Newest first" },
+  { key: "date_asc", label: "Oldest first" },
+  { key: "amount_desc", label: "Amount: high to low" },
+  { key: "amount_asc", label: "Amount: low to high" },
+  { key: "profit_desc", label: "Profit: high to low" },
+  { key: "profit_asc", label: "Profit: low to high" },
+];
+
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  validateSearch: (s: Record<string, unknown>): { q?: string; sort?: string } => ({
+    ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
+    ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
+  }),
+  head: () => ({
+    meta: [
+      { title: "Dashboard — Project Ledger" },
+      { name: "description", content: "All your projects, expenses and profit at a glance." },
+      { property: "og:title", content: "Dashboard — Project Ledger" },
+      { property: "og:description", content: "All your projects, expenses and profit at a glance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery()),
+  component: Dashboard,
+});
+
+const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+function Dashboard() {
+  const { data } = useSuspenseQuery(projectsQuery());
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const q = (search.q ?? "").toLowerCase();
+  const sort: Sort = SORTS.some((s) => s.key === search.sort) ? (search.sort as Sort) : "date_desc";
+
+  const rows = data.map((p) => ({ p, s: summarize(p.project_amount, p.expenses) }));
+  const totals = rows.reduce(
+    (a, r) => ({ value: a.value + r.s.projectAmount, exp: a.exp + r.s.totalExpenses }),
+    { value: 0, exp: 0 },
+  );
+  const list = rows
+    .filter(({ p }) => !q || projectLabel(p).toLowerCase().includes(q) || p.client_name.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const [field, dir] = sort.split("_") as [string, string];
+      const v = (r: (typeof rows)[number]) =>
+        field === "date" ? new Date(r.p.project_timestamp).getTime() : field === "amount" ? r.s.projectAmount : r.s.netProfit;
+      return dir === "asc" ? v(a) - v(b) : v(b) - v(a);
+    });
+
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl tracking-tight sm:text-3xl">Dashboard</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">All your saved projects</p>
+        </div>
+        <Button asChild className="h-11 shrink-0">
+          <Link to="/projects/new"><Plus className="size-4" /> Create Project</Link>
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Total Projects" value={String(data.length)} />
+        <Stat label="Total Project Value" value={formatINR(totals.value)} />
+        <Stat label="Total Expenses" value={formatINR(totals.exp)} />
+        <Stat label="Total Profit" value={formatINR(totals.value - totals.exp)} tone={totals.value - totals.exp < 0 ? "neg" : "pos"} />
+      </div>
+
+      <section className="rounded-lg border border-border bg-card">
+        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-lg">All Projects</h2>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search project or client"
+                aria-label="Search project or client"
+                defaultValue={search.q ?? ""}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  void navigate({ search: (prev) => { const { q: _q, ...rest } = prev; return v ? { ...rest, q: v } : rest; }, replace: true });
+                }}
+                className="h-10 pl-9 sm:w-64"
+              />
+            </div>
+            <Select value={sort} onValueChange={(v) => void navigate({ search: (prev) => ({ ...prev, sort: v }), replace: true })}>
+              <SelectTrigger className="h-10 sm:w-48" aria-label="Sort by"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SORTS.map((s) => <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {list.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="font-light text-muted-foreground">{data.length ? "No projects match your search." : "No projects yet."}</p>
+            {!data.length && (
+              <Button asChild variant="outline" className="mt-4"><Link to="/projects/new"><Plus className="size-4" /> Create your first project</Link></Button>
+            )}
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y divide-border md:hidden">
+              {list.map(({ p, s }) => (
+                <li key={p.id}>
+                  <Link to="/projects/$id" params={{ id: p.id }} className="block p-4 active:bg-muted">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate">{projectLabel(p)}</p>
+                        <p className="truncate text-sm font-light text-muted-foreground">{p.client_name} · {p.phone_number}</p>
+                        <p className="text-xs font-light text-muted-foreground">{fmtDate(p.project_timestamp)}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm">{formatINR(s.projectAmount)}</p>
+                        <p className={`text-sm ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}>{formatINR(s.netProfit)}</p>
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b border-border">
+                    {["Project", "Client", "Phone", "Date", "Project Amount", "Expenses", "Net Profit", "Action"].map((h, i) => (
+                      <th key={h} className={`px-4 py-3 font-light ${i >= 4 && i <= 6 ? "text-right" : ""}`}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {list.map(({ p, s }) => (
+                    <tr key={p.id}>
+                      <td className="max-w-56 truncate px-4 py-3">{projectLabel(p)}</td>
+                      <td className="px-4 py-3 font-light">{p.client_name}</td>
+                      <td className="px-4 py-3 font-light">{p.phone_number}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-light">{fmtDate(p.project_timestamp)}</td>
+                      <td className="px-4 py-3 text-right">{formatINR(s.projectAmount)}</td>
+                      <td className="px-4 py-3 text-right font-light">{formatINR(s.totalExpenses)}</td>
+                      <td className={`px-4 py-3 text-right ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}>{formatINR(s.netProfit)}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <Link to="/projects/$id" params={{ id: p.id }} className="text-primary">View</Link>
+                        <span className="px-2 text-border">|</span>
+                        <Link to="/projects/$id/edit" params={{ id: p.id }} className="text-primary">Edit</Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs font-light uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-2 truncate text-lg sm:text-2xl ${tone === "neg" ? "text-destructive" : tone === "pos" ? "text-primary" : ""}`}>{value}</p>
+    </div>
+  );
+}
