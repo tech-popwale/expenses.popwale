@@ -14,7 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      expenses: {
+        Row: {
+          created_at: string
+          expense_category: string
+          id: string
+          name: string
+          price: number
+          project_id: string
+          quantity: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expense_category: string
+          id?: string
+          name: string
+          price: number
+          project_id: string
+          quantity: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          expense_category?: string
+          id?: string
+          name?: string
+          price?: number
+          project_id?: string
+          quantity?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          address: string | null
+          city: string | null
+          client_name: string
+          created_at: string
+          gst_status: string | null
+          id: string
+          interior: boolean | null
+          interior_name: string | null
+          other_project_type: string | null
+          phone_number: string
+          project_amount: number
+          project_name: string | null
+          project_timestamp: string
+          project_type: string
+          source: string | null
+          total_sqft: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          city?: string | null
+          client_name: string
+          created_at?: string
+          gst_status?: string | null
+          id?: string
+          interior?: boolean | null
+          interior_name?: string | null
+          other_project_type?: string | null
+          phone_number: string
+          project_amount: number
+          project_name?: string | null
+          project_timestamp?: string
+          project_type: string
+          source?: string | null
+          total_sqft?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          client_name?: string
+          created_at?: string
+          gst_status?: string | null
+          id?: string
+          interior?: boolean | null
+          interior_name?: string | null
+          other_project_type?: string | null
+          phone_number?: string
+          project_amount?: number
+          project_name?: string | null
+          project_timestamp?: string
+          project_type?: string
+          source?: string | null
+          total_sqft?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
