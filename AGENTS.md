@@ -40,3 +40,4 @@ use the editor.
 - Phone validation shares a Zod schema between form and save boundary, with a database check for writes. Why: bypassing the form must not bypass validation.
 - Numeric Input controls cancel native wheel stepping while focused. Why: scrolling must not change project or expense amounts.
 - Financial breakdown charts use Shadcn ChartContainer with Recharts, the shared calculator totals, and appear only on saved project details. Why: accessible interactive charts stay consistent with the design system and summary amounts without crowding data entry.
+- Dashboard pagination uses a shared page helper after filtering and sorting, with the page stored in URL search. Why: mobile and desktop show identical results while summary totals remain account-wide.

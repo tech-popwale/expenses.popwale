@@ -13,7 +13,7 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
     value: summary.byCategory[category.key] ?? 0,
     fill: `var(--chart-${index + 1})`,
   })).filter((slice) => slice.value > 0);
-  if (summary.netProfit > 0) slices.push({ name: "Net Profit", value: summary.netProfit, fill: "var(--primary)" });
+  if (summary.netProfit > 0) slices.push({ name: "Net Profit", value: summary.netProfit, fill: "var(--chart-profit)" });
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const activeName = hovered ?? selected;
   const activeSlice = slices.find((slice) => slice.name === activeName);

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Light-only pie chart colours and five-project dashboard pagination
 - [x] Auth (full name, email, password) + per-user projects
 - [x] Dashboard, create/edit form, details view, financial summary
 - [x] Fully clickable rounded project date/time picker

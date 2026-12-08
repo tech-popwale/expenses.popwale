@@ -1,9 +1,10 @@
 import type React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Eye, Pencil, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Pencil, Plus, Search } from "lucide-react";
 import { projectsQuery, projectLabel } from "@/lib/projects";
 import { summarize } from "@/lib/calc";
+import { paginateProjects } from "@/lib/project-pagination";
 import { Money } from "@/components/app/Money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,9 +21,10 @@ const SORTS: { key: Sort; label: string }[] = [
 ];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  validateSearch: (s: Record<string, unknown>): { q?: string; sort?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { q?: string; sort?: string; page?: number } => ({
     ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
     ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
+    ...(Number.isSafeInteger(Number(s["page"])) && Number(s["page"]) > 1 ? { page: Number(s["page"]) } : {}),
   }),
   head: () => ({
     meta: [
@@ -60,6 +62,8 @@ function Dashboard() {
         field === "date" ? new Date(r.p.project_timestamp).getTime() : field === "amount" ? r.s.projectAmount : r.s.netProfit;
       return dir === "asc" ? v(a) - v(b) : v(b) - v(a);
     });
+  const pagination = paginateProjects(list, search.page ?? 1);
+  const goToPage = (page: number) => void navigate({ search: (prev) => ({ ...prev, page }) });
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -92,12 +96,12 @@ function Dashboard() {
                 defaultValue={search.q ?? ""}
                 onChange={(e) => {
                   const v = e.target.value;
-                  void navigate({ search: (prev) => { const { q: _q, ...rest } = prev; return v ? { ...rest, q: v } : rest; }, replace: true });
+                  void navigate({ search: (prev) => { const { q: _q, page: _page, ...rest } = prev; return v ? { ...rest, q: v } : rest; }, replace: true });
                 }}
                 className="h-10 pl-10 sm:w-64"
               />
             </div>
-            <Select value={sort} onValueChange={(v) => void navigate({ search: (prev) => ({ ...prev, sort: v }), replace: true })}>
+            <Select value={sort} onValueChange={(v) => void navigate({ search: (prev) => ({ ...prev, sort: v, page: 1 }), replace: true })}>
               <SelectTrigger className="h-10 sm:w-48" aria-label="Sort by"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {SORTS.map((s) => <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>)}
@@ -116,7 +120,7 @@ function Dashboard() {
         ) : (
           <>
             <ul className="divide-y divide-border md:hidden">
-              {list.map(({ p, s }) => (
+              {pagination.items.map(({ p, s }) => (
                 <li key={p.id} className="p-4">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
                       <div className="min-w-0">
@@ -146,7 +150,7 @@ function Dashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {list.map(({ p, s }) => (
+                  {pagination.items.map(({ p, s }) => (
                     <tr key={p.id}>
                       <td className="max-w-56 truncate px-4 py-3">{projectLabel(p)}</td>
                       <td className="px-4 py-3 font-light">{p.client_name}</td>
@@ -166,6 +170,14 @@ function Dashboard() {
                 </tbody>
               </table>
             </div>
+            <nav aria-label="Project pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4">
+              <p className="text-xs font-light text-muted-foreground">{pagination.start}–{pagination.end} of {list.length} projects</p>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label="Previous page" title="Previous page" disabled={pagination.page === 1} onClick={() => goToPage(pagination.page - 1)}><ChevronLeft className="size-4" /></Button>
+                <span className="min-w-20 text-center text-xs tabular-nums" aria-live="polite">Page {pagination.page} of {pagination.pageCount}</span>
+                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label="Next page" title="Next page" disabled={pagination.page === pagination.pageCount} onClick={() => goToPage(pagination.page + 1)}><ChevronRight className="size-4" /></Button>
+              </div>
+            </nav>
           </>
         )}
       </section>
