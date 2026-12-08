@@ -9,9 +9,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set new password — Project Ledger" },
+      { title: "Set new password" },
       { name: "description", content: "Choose a new password for your account." },
-      { property: "og:title", content: "Set new password — Project Ledger" },
+      { property: "og:title", content: "Set new password" },
       { property: "og:description", content: "Choose a new password for your account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -37,7 +37,7 @@ function ResetPassword() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg border border-border bg-card p-6 sm:p-8">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
         <h1 className="text-xl">Set a new password</h1>
         <div className="space-y-1.5">
           <Label htmlFor="new-password">New password</Label>

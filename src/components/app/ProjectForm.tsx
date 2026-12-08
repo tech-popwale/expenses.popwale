@@ -1,3 +1,4 @@
+import { Money } from "./Money";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CATEGORIES, PROJECT_TYPES, entryTotal, formatINR, isComplete } from "@/lib/calc";
+import { CATEGORIES, PROJECT_TYPES, entryTotal, isComplete } from "@/lib/calc";
 import { saveProject, type Expense, type Project } from "@/lib/projects";
 import { FinancialSummary } from "./FinancialSummary";
 
@@ -150,9 +151,9 @@ export function ProjectForm({ project }: { project?: Project }) {
               const list = rows.filter((r) => r.expense_category === c.key);
               const total = list.reduce((a, r) => a + entryTotal(r), 0);
               return (
-                <div key={c.key} className="rounded-md border border-border">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-muted px-3 py-2.5 sm:px-4">
-                    <p className="min-w-0 truncate">{c.label} <span className="font-light text-muted-foreground">· {formatINR(total)}</span></p>
+                <div key={c.key} className="rounded-3xl border border-border p-1.5">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full bg-muted py-1.5 pl-5 pr-1.5">
+                    <p className="min-w-0 leading-tight"><span className="block truncate">{c.label}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
                     <Button type="button" variant="outline" size="sm" className="shrink-0"
                       onClick={() => setRows((rs) => [...rs, { key: nextKey(), expense_category: c.key, name: "", price: "", quantity: "" }])}>
                       <Plus className="size-4" /> Add {c.label}
@@ -161,7 +162,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                   {list.length > 0 && (
                     <ul className="divide-y divide-border">
                       {list.map((r, i) => (
-                        <li key={r.key} className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_120px_96px_110px_auto] sm:items-end sm:px-4">
+                        <li key={r.key} className="grid grid-cols-2 gap-3 px-3.5 py-4 sm:grid-cols-[minmax(0,1fr)_120px_96px_110px_auto] sm:items-end sm:px-4">
                           <div className="col-span-2 space-y-1 sm:col-span-1">
                             <Label htmlFor={`${r.key}-name`} className="text-xs font-light">Name</Label>
                             <Textarea id={`${r.key}-name`} rows={1} value={r.name} onChange={(e) => updateRow(r.key, { name: e.target.value })} className="min-h-10" aria-label={`${c.label} entry ${i + 1} name`} />
@@ -174,7 +175,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                             <Label htmlFor={`${r.key}-qty`} className="text-xs font-light">QTY</Label>
                             <Input id={`${r.key}-qty`} type="number" inputMode="decimal" min={0} step="0.01" value={r.quantity ?? ""} onChange={(e) => updateRow(r.key, { quantity: e.target.value })} className="h-10" />
                           </div>
-                          <div className="flex h-10 items-center text-sm sm:justify-end">{formatINR(entryTotal(r))}</div>
+                          <div className="flex h-10 items-center text-sm sm:justify-end"><Money value={entryTotal(r)} /></div>
                           <div className="flex h-10 items-center justify-end">
                             <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${c.label} entry ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
                               <Trash2 className="size-4" />
@@ -206,7 +207,7 @@ export function ProjectForm({ project }: { project?: Project }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
+    <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
       <h2 className="mb-4 text-lg">{title}</h2>
       {children}
     </section>
@@ -228,7 +229,7 @@ function Choice({ label, value, onChange, options, required }: { label: string; 
       <legend className="text-sm">{label}{required && <span className="text-primary"> *</span>}</legend>
       <RadioGroup value={value} onValueChange={onChange} className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <Label key={o.key} className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-input px-3 font-light has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent">
+          <Label key={o.key} className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-input px-4 font-light has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent">
             <RadioGroupItem value={o.key} />
             {o.label}
           </Label>

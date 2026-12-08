@@ -168,6 +168,10 @@
 }
 
 @layer base {
+  h1, h2, h3 {
+    letter-spacing: 0.005em;
+    line-height: 1.25;
+  }
   * {
     border-color: var(--color-border);
   }
@@ -175,8 +179,24 @@
   body {
     font-family: var(--font-sans);
     font-weight: 400;
+    letter-spacing: 0.015em;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* Rupee amounts: Roman weight with a faint stroke so digits read bolder than body text. */
+@utility money {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: 0.35px 0 0 currentColor;
+}
+.money .rupee {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  margin-right: 0.12em;
+  letter-spacing: 0;
 }

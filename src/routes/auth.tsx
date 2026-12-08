@@ -9,9 +9,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Project Ledger" },
+      { title: "Sign in" },
       { name: "description", content: "Sign in to manage your projects and expenses." },
-      { property: "og:title", content: "Sign in — Project Ledger" },
+      { property: "og:title", content: "Sign in" },
       { property: "og:description", content: "Sign in to manage your projects and expenses." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -68,10 +68,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
-        <p className="mb-8 text-center text-2xl tracking-tight">
-          Project <span className="font-light text-primary">Ledger</span>
-        </p>
-        <div className="rounded-lg border border-border bg-card p-6 sm:p-8">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
           <h1 className="text-xl">{title}</h1>
           <p className="mt-1 text-sm font-light text-muted-foreground">
             {mode === "signin" && "Welcome back. Enter your details to continue."}
@@ -79,7 +76,7 @@ function AuthPage() {
             {mode === "forgot" && "We'll email you a link to set a new password."}
           </p>
           {notice ? (
-            <p className="mt-6 rounded-md bg-accent p-3 text-sm">{notice}</p>
+            <p className="mt-6 rounded-3xl bg-accent px-5 py-4 text-sm">{notice}</p>
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" && (

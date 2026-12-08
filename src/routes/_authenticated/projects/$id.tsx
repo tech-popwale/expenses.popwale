@@ -2,14 +2,15 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Money } from "@/components/app/Money";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { FinancialSummary } from "@/components/app/FinancialSummary";
 import { projectQuery, projectLabel, deleteProject } from "@/lib/projects";
-import { CATEGORIES, PROJECT_TYPES, entryTotal, formatINR } from "@/lib/calc";
+import { CATEGORIES, PROJECT_TYPES, entryTotal } from "@/lib/calc";
 
 export const Route = createFileRoute("/_authenticated/projects/$id")({
-  head: () => ({ meta: [ { title: "Project Details — Project Ledger" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details — Project Ledger" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
+  head: () => ({ meta: [ { title: "Project Details" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
     if (!p) throw notFound();
@@ -55,8 +56,8 @@ function View() {
       <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> Dashboard</Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="break-words text-2xl tracking-tight sm:text-3xl">{projectLabel(p)}</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">Project amount {formatINR(Number(p.project_amount))}</p>
+          <h1 className="break-words text-2xl sm:text-3xl">{projectLabel(p)}</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">Project amount <Money value={Number(p.project_amount)} /></p>
         </div>
         <div className="flex gap-2">
           <Button asChild className="h-11 flex-1 sm:flex-none"><Link to="/projects/$id/edit" params={{ id }}><Pencil className="size-4" /> Edit Project</Link></Button>
@@ -80,7 +81,7 @@ function View() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-6">
-          <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
+          <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
             <h2 className="mb-4 text-lg">Project Details</h2>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               {details.filter(([, v]) => v).map(([k, v]) => (
@@ -91,28 +92,28 @@ function View() {
               ))}
             </dl>
           </section>
-          <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
+          <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
             <h2 className="mb-4 text-lg">Expenses</h2>
             <div className="space-y-4">
               {CATEGORIES.map((c) => {
                 const list = p.expenses.filter((e) => e.expense_category === c.key);
                 const total = list.reduce((a, e) => a + entryTotal(e), 0);
                 return (
-                  <div key={c.key} className="rounded-md border border-border">
-                    <div className="flex items-center justify-between gap-3 bg-muted px-3 py-2.5 sm:px-4">
-                      <span>{c.label}</span><span>{formatINR(total)}</span>
+                  <div key={c.key} className="rounded-3xl border border-border p-1.5">
+                    <div className="flex items-center justify-between gap-3 rounded-full bg-muted px-5 py-2.5">
+                      <span>{c.label}</span><span><Money value={total} /></span>
                     </div>
                     {list.length === 0 ? (
-                      <p className="px-3 py-3 text-sm font-light text-muted-foreground sm:px-4">No entries</p>
+                      <p className="px-5 py-3 text-sm font-light text-muted-foreground">No entries</p>
                     ) : (
                       <ul className="divide-y divide-border text-sm">
                         {list.map((e) => (
-                          <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-2.5 sm:px-4">
+                          <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-5 py-3">
                             <div className="min-w-0">
                               <p className="break-words">{e.name}</p>
-                              <p className="font-light text-muted-foreground">{formatINR(Number(e.price))} × {Number(e.quantity)}</p>
+                              <p className="font-light text-muted-foreground"><Money value={Number(e.price)} /> × {Number(e.quantity)}</p>
                             </div>
-                            <span className="shrink-0">{formatINR(entryTotal(e))}</span>
+                            <span className="shrink-0"><Money value={entryTotal(e)} /></span>
                           </li>
                         ))}
                       </ul>

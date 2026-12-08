@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
+import { LayoutGrid, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -29,10 +29,10 @@ function Layout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/dashboard" className="min-w-0 truncate text-lg tracking-tight">
-            Project <span className="font-light text-primary">Ledger</span>
+      <header className="px-3 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-2">
+          <Link to="/dashboard" aria-label="Dashboard" className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <LayoutGrid className="size-4" />
           </Link>
           <div className="flex shrink-0 items-center gap-3">
             <span className="hidden max-w-48 truncate text-sm font-light text-muted-foreground sm:inline">{name}</span>
@@ -43,7 +43,7 @@ function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>
     </div>

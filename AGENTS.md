@@ -34,3 +34,4 @@ use the editor.
 - Calculations live in `src/lib/calc.ts` with tests in `src/test/calc.test.ts`. Why: one source of truth for totals.
 - Fonts: only Neue Haas Light (300) and Roman (400) via @font-face in styles.css; medium/semibold/bold tokens map to 400. Why: only these two files are provided.
 - Saving a project replaces its expense rows (delete then insert). Why: simple, keeps derived totals consistent.
+- Show rupee amounts through `src/components/app/Money.tsx`. Why: keeps the bolder rupee styling consistent.

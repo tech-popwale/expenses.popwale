@@ -1,8 +1,10 @@
+import type React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import { projectsQuery, projectLabel } from "@/lib/projects";
-import { formatINR, summarize } from "@/lib/calc";
+import { summarize } from "@/lib/calc";
+import { Money } from "@/components/app/Money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,9 +26,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   }),
   head: () => ({
     meta: [
-      { title: "Dashboard — Project Ledger" },
+      { title: "Dashboard" },
       { name: "description", content: "All your projects, expenses and profit at a glance." },
-      { property: "og:title", content: "Dashboard — Project Ledger" },
+      { property: "og:title", content: "Dashboard" },
       { property: "og:description", content: "All your projects, expenses and profit at a glance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -63,7 +65,7 @@ function Dashboard() {
     <div className="space-y-6 sm:space-y-8">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl tracking-tight sm:text-3xl">Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl">Dashboard</h1>
           <p className="mt-1 text-sm font-light text-muted-foreground">All your saved projects</p>
         </div>
         <Button asChild className="h-11 shrink-0">
@@ -73,17 +75,17 @@ function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total Projects" value={String(data.length)} />
-        <Stat label="Total Project Value" value={formatINR(totals.value)} />
-        <Stat label="Total Expenses" value={formatINR(totals.exp)} />
-        <Stat label="Total Profit" value={formatINR(totals.value - totals.exp)} tone={totals.value - totals.exp < 0 ? "neg" : "pos"} />
+        <Stat label="Total Project Value" value={<Money value={totals.value} />} />
+        <Stat label="Total Expenses" value={<Money value={totals.exp} />} />
+        <Stat label="Total Profit" value={<Money value={totals.value - totals.exp} />} tone={totals.value - totals.exp < 0 ? "neg" : "pos"} />
       </div>
 
-      <section className="rounded-lg border border-border bg-card">
+      <section className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg">All Projects</h2>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search project or client"
                 aria-label="Search project or client"
@@ -92,7 +94,7 @@ function Dashboard() {
                   const v = e.target.value;
                   void navigate({ search: (prev) => { const { q: _q, ...rest } = prev; return v ? { ...rest, q: v } : rest; }, replace: true });
                 }}
-                className="h-10 pl-9 sm:w-64"
+                className="h-10 pl-10 sm:w-64"
               />
             </div>
             <Select value={sort} onValueChange={(v) => void navigate({ search: (prev) => ({ ...prev, sort: v }), replace: true })}>
@@ -124,8 +126,8 @@ function Dashboard() {
                         <p className="text-xs font-light text-muted-foreground">{fmtDate(p.project_timestamp)}</p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-sm">{formatINR(s.projectAmount)}</p>
-                        <p className={`text-sm ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}>{formatINR(s.netProfit)}</p>
+                        <p className="text-sm"><Money value={s.projectAmount} /></p>
+                        <p className={`text-sm ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}><Money value={s.netProfit} /></p>
                       </div>
                     </div>
                   </Link>
@@ -148,9 +150,9 @@ function Dashboard() {
                       <td className="px-4 py-3 font-light">{p.client_name}</td>
                       <td className="px-4 py-3 font-light">{p.phone_number}</td>
                       <td className="whitespace-nowrap px-4 py-3 font-light">{fmtDate(p.project_timestamp)}</td>
-                      <td className="px-4 py-3 text-right">{formatINR(s.projectAmount)}</td>
-                      <td className="px-4 py-3 text-right font-light">{formatINR(s.totalExpenses)}</td>
-                      <td className={`px-4 py-3 text-right ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}>{formatINR(s.netProfit)}</td>
+                      <td className="px-4 py-3 text-right"><Money value={s.projectAmount} /></td>
+                      <td className="px-4 py-3 text-right font-light"><Money value={s.totalExpenses} /></td>
+                      <td className={`px-4 py-3 text-right ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}><Money value={s.netProfit} /></td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <Link to="/projects/$id" params={{ id: p.id }} className="text-primary">View</Link>
                         <span className="px-2 text-border">|</span>
@@ -168,9 +170,9 @@ function Dashboard() {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
+function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: "pos" | "neg" }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-3xl border border-border bg-card p-4">
       <p className="text-xs font-light uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={`mt-2 truncate text-lg sm:text-2xl ${tone === "neg" ? "text-destructive" : tone === "pos" ? "text-primary" : ""}`}>{value}</p>
     </div>
