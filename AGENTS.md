@@ -39,4 +39,4 @@ use the editor.
 - Account profile name and email synchronize from auth.users through database triggers. Why: confirmed-email changes and sign-ups stay consistent without client-side duplicate writes.
 - Phone validation shares a Zod schema between form and save boundary, with a database check for writes. Why: bypassing the form must not bypass validation.
 - Numeric Input controls cancel native wheel stepping while focused. Why: scrolling must not change project or expense amounts.
-- Financial breakdown charts use the shared calculator totals and appear only on saved project details. Why: charts and summary amounts stay consistent without crowding data entry.
+- Financial breakdown charts use Shadcn ChartContainer with Recharts, the shared calculator totals, and appear only on saved project details. Why: accessible interactive charts stay consistent with the design system and summary amounts without crowding data entry.
