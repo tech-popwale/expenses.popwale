@@ -13,6 +13,7 @@ import { CATEGORIES, PROJECT_TYPES, entryTotal, isComplete } from "@/lib/calc";
 import { saveProject, type Expense, type Project } from "@/lib/projects";
 import { FinancialSummary } from "./FinancialSummary";
 import { ProjectDatePicker } from "./ProjectDatePicker";
+import { normalizePhoneNumber, phoneNumberSchema } from "@/lib/project-validation";
 
 type Row = Expense & { key: string };
 let seq = 0;
@@ -83,6 +84,8 @@ export function ProjectForm({ project }: { project?: Project }) {
   function submit(e: FormEvent) {
     e.preventDefault();
     if (mutation.isPending) return;
+    const phone = phoneNumberSchema.safeParse(f.phone_number);
+    if (!phone.success) return void toast.error("Phone number must contain exactly 10 digits");
     if (!f.project_type) return void toast.error("Choose a project type");
     const incomplete = rows.filter((r) => !isComplete(r) && (r.name || r.price !== "" || r.quantity !== ""));
     if (incomplete.length) return void toast.error("Some expense entries are incomplete. Fill in Name, Price and QTY or remove them.");
@@ -107,7 +110,7 @@ export function ProjectForm({ project }: { project?: Project }) {
               <Input id="client_name" required value={f.client_name} onChange={(e) => set("client_name")(e.target.value)} className="h-11" />
             </Field>
             <Field label="Phone Number" id="phone_number" required>
-              <Input id="phone_number" type="tel" inputMode="tel" maxLength={20} required value={f.phone_number} onChange={(e) => set("phone_number")(e.target.value)} className="h-11" />
+              <Input id="phone_number" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} pattern="[0-9]{10}" title="Enter exactly 10 digits" required value={f.phone_number} onChange={(e) => set("phone_number")(normalizePhoneNumber(e.target.value))} className="h-11" />
             </Field>
             <Field label="Address" id="address" className="sm:col-span-2">
               <Textarea id="address" rows={2} value={f.address} onChange={(e) => set("address")(e.target.value)} />
@@ -153,9 +156,9 @@ export function ProjectForm({ project }: { project?: Project }) {
               const total = list.reduce((a, r) => a + entryTotal(r), 0);
               return (
                 <div key={c.key} className="rounded-3xl border border-border p-1.5">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full bg-muted py-1.5 pl-5 pr-1.5">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full bg-card py-1.5 pl-5 pr-1.5">
                     <p className="min-w-0 leading-tight"><span className="block truncate">{c.label}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
-                    <Button type="button" variant="outline" size="sm" className="shrink-0"
+                    <Button type="button" variant="outline" size="sm" className="shrink-0 bg-card shadow-none"
                       onClick={() => setRows((rs) => [...rs, { key: nextKey(), expense_category: c.key, name: "", price: "", quantity: "" }])}>
                       <Plus className="size-4" /> Add {c.label}
                     </Button>

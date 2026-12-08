@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD CONSTRAINT projects_phone_ten_digits CHECK (phone_number ~ '^[0-9]{10}$') NOT VALID;

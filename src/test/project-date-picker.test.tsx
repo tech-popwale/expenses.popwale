@@ -10,6 +10,7 @@ describe("Project date picker interaction", () => {
     const day = screen.getByRole("button", { name: /Tuesday, December 15th, 2026/ });
     fireEvent.click(day);
     expect(onChange).toHaveBeenCalledWith("2026-12-15T17:58");
+    expect(screen.queryByRole("dialog", { name: "Choose project date and time" })).not.toBeInTheDocument();
   });
   it("saves the selected time without changing the date", () => {
     const onChange = vi.fn();

@@ -37,3 +37,6 @@ use the editor.
 - Show rupee amounts through `src/components/app/Money.tsx`. Why: keeps the bolder rupee styling consistent.
 - Project date/time uses a shared Shadcn picker with local-time helpers. Why: create and edit share a fully clickable control without shifting the selected time.
 - Account profile name and email synchronize from auth.users through database triggers. Why: confirmed-email changes and sign-ups stay consistent without client-side duplicate writes.
+- Phone validation shares a Zod schema between form and save boundary, with a database check for writes. Why: bypassing the form must not bypass validation.
+- Numeric Input controls cancel native wheel stepping while focused. Why: scrolling must not change project or expense amounts.
+- Financial breakdown charts use the shared calculator totals and appear only on saved project details. Why: charts and summary amounts stay consistent without crowding data entry.

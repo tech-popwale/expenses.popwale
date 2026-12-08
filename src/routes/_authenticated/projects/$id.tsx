@@ -100,7 +100,7 @@ function View() {
                 const total = list.reduce((a, e) => a + entryTotal(e), 0);
                 return (
                   <div key={c.key} className="rounded-3xl border border-border p-1.5">
-                    <div className="flex items-center justify-between gap-3 rounded-full bg-muted px-5 py-2.5">
+                    <div className="flex items-center justify-between gap-3 rounded-full bg-card px-5 py-2.5">
                       <span>{c.label}</span><span><Money value={total} /></span>
                     </div>
                     {list.length === 0 ? (
@@ -124,7 +124,7 @@ function View() {
             </div>
           </section>
         </div>
-        <div className="lg:sticky lg:top-6"><FinancialSummary amount={p.project_amount} expenses={p.expenses} /></div>
+        <div><FinancialSummary amount={p.project_amount} expenses={p.expenses} showChart /></div>
       </div>
     </div>
   );

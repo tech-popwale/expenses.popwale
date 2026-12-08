@@ -1,8 +1,9 @@
 import type React from "react";
 import { Money } from "./Money";
 import { CATEGORIES, summarize, type ExpenseLike } from "@/lib/calc";
+import { FinancialBreakdown } from "./FinancialBreakdown";
 
-export function FinancialSummary({ amount, expenses }: { amount: number | string | null; expenses: ExpenseLike[] }) {
+export function FinancialSummary({ amount, expenses, showChart = false }: { amount: number | string | null; expenses: ExpenseLike[]; showChart?: boolean }) {
   const s = summarize(amount, expenses);
   return (
     <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
@@ -18,6 +19,7 @@ export function FinancialSummary({ amount, expenses }: { amount: number | string
         <Row label="Net Profit" value={<Money value={s.netProfit} />} tone={s.netProfit < 0 ? "text-destructive" : "text-primary"} big />
         <Row label="Profit Margin" value={s.margin === null ? "N/A" : `${s.margin.toFixed(1)}%`} />
       </dl>
+      {showChart && <FinancialBreakdown summary={s} />}
     </section>
   );
 }
@@ -26,7 +28,7 @@ function Row({ label, value, light, tone, big }: { label: string; value: React.R
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className={light ? "font-light text-muted-foreground" : ""}>{label}</dt>
-      <dd className={`${light ? "font-light" : ""} ${tone ?? ""} ${big ? "text-lg" : ""}`}>{value}</dd>
+      <dd className={`shrink-0 text-right ${light ? "font-light" : ""} ${tone ?? ""} ${big ? "text-lg" : ""}`}>{value}</dd>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { Eye, Pencil, Plus, Search } from "lucide-react";
 import { projectsQuery, projectLabel } from "@/lib/projects";
 import { summarize } from "@/lib/calc";
 import { Money } from "@/components/app/Money";
@@ -117,8 +117,7 @@ function Dashboard() {
           <>
             <ul className="divide-y divide-border md:hidden">
               {list.map(({ p, s }) => (
-                <li key={p.id}>
-                  <Link to="/projects/$id" params={{ id: p.id }} className="block p-4 active:bg-muted">
+                <li key={p.id} className="p-4">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
                       <div className="min-w-0">
                         <p className="truncate">{projectLabel(p)}</p>
@@ -130,7 +129,10 @@ function Dashboard() {
                         <p className={`text-sm ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}><Money value={s.netProfit} /></p>
                       </div>
                     </div>
-                  </Link>
+                  <div className="mt-4 flex gap-2">
+                    <Button asChild variant="outline" className="h-10 flex-1 bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> View Details</Link></Button>
+                    <Button asChild variant="ghost" className="h-10"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> Edit</Link></Button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -154,9 +156,10 @@ function Dashboard() {
                       <td className="px-4 py-3 text-right font-light"><Money value={s.totalExpenses} /></td>
                       <td className={`px-4 py-3 text-right ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}><Money value={s.netProfit} /></td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        <Link to="/projects/$id" params={{ id: p.id }} className="text-primary">View</Link>
-                        <span className="px-2 text-border">|</span>
-                        <Link to="/projects/$id/edit" params={{ id: p.id }} className="text-primary">Edit</Link>
+                        <div className="flex gap-2">
+                          <Button asChild variant="outline" size="sm" className="bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> View</Link></Button>
+                          <Button asChild variant="ghost" size="sm"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> Edit</Link></Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
