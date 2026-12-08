@@ -35,3 +35,5 @@ use the editor.
 - Fonts: only Neue Haas Light (300) and Roman (400) via @font-face in styles.css; medium/semibold/bold tokens map to 400. Why: only these two files are provided.
 - Saving a project replaces its expense rows (delete then insert). Why: simple, keeps derived totals consistent.
 - Show rupee amounts through `src/components/app/Money.tsx`. Why: keeps the bolder rupee styling consistent.
+- Project date/time uses a shared Shadcn picker with local-time helpers. Why: create and edit share a fully clickable control without shifting the selected time.
+- Account profile name and email synchronize from auth.users through database triggers. Why: confirmed-email changes and sign-ups stay consistent without client-side duplicate writes.

@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CATEGORIES, PROJECT_TYPES, entryTotal, isComplete } from "@/lib/calc";
 import { saveProject, type Expense, type Project } from "@/lib/projects";
 import { FinancialSummary } from "./FinancialSummary";
+import { ProjectDatePicker } from "./ProjectDatePicker";
 
 type Row = Expense & { key: string };
 let seq = 0;
@@ -100,7 +101,7 @@ export function ProjectForm({ project }: { project?: Project }) {
               <Input id="project_name" value={f.project_name} onChange={(e) => set("project_name")(e.target.value)} className="h-11" />
             </Field>
             <Field label="Project Date & Time" id="project_timestamp" required>
-              <Input id="project_timestamp" type="datetime-local" required value={f.project_timestamp} onChange={(e) => set("project_timestamp")(e.target.value)} className="h-11" />
+              <ProjectDatePicker value={f.project_timestamp} onChange={set("project_timestamp")} />
             </Field>
             <Field label="Client Name" id="client_name" required>
               <Input id="client_name" required value={f.client_name} onChange={(e) => set("client_name")(e.target.value)} className="h-11" />
