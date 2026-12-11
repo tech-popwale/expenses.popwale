@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import logo from "@/assets/popwale-logo.webp.asset.json";
 import { GoogleMark } from "@/components/app/GoogleMark";
 import { signInWithGoogle } from "@/lib/google-sign-in";
+import { signInDestination } from "@/lib/access";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -37,9 +38,11 @@ function AuthPage() {
   useEffect(() => {
     let active = true;
     // OAuth returns to this public page; navigate only after Auth validates the session.
-    void supabase.auth.getUser().then(({ data }) => {
-      if (active && data.user) void navigate({ to: "/dashboard", replace: true });
-    });
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const to = await signInDestination(data.user.id);
+      if (active) void navigate({ to, replace: true });
+    }).catch(() => { if (active) toast.error("Could not check your access. Please try signing in again."); });
     return () => { active = false; };
   }, [navigate]);
 
@@ -60,9 +63,11 @@ function AuthPage() {
     setNotice(null);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        void navigate({ to: "/dashboard", replace: true });
+        if (!data.user) throw new Error("Could not validate your account. Please try again.");
+        const to = await signInDestination(data.user.id);
+        void navigate({ to, replace: true });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -70,7 +75,10 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin, data: { full_name: fullName.trim() } },
         });
         if (error) throw error;
-        if (data.session) void navigate({ to: "/dashboard", replace: true });
+        if (data.session && data.user) {
+          const to = await signInDestination(data.user.id);
+          void navigate({ to, replace: true });
+        }
         else setNotice("Check your email and click the confirmation link to finish signing up.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {

@@ -20,7 +20,7 @@ const SORTS: { key: Sort; label: string }[] = [
   { key: "profit_asc", label: "Profit: low to high" },
 ];
 
-export const Route = createFileRoute("/_authenticated/dashboard")({
+export const Route = createFileRoute("/_authenticated/_approved/dashboard")({
   validateSearch: (s: Record<string, unknown>): { q?: string; sort?: string; page?: number } => ({
     ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
     ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
@@ -28,15 +28,17 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   }),
   head: () => ({
     meta: [
-      { title: "Dashboard" },
+      { title: "Dashboard · Popwale" },
       { name: "description", content: "All your projects, expenses and profit at a glance." },
-      { property: "og:title", content: "Dashboard" },
+      { property: "og:title", content: "Dashboard · Popwale" },
       { property: "og:description", content: "All your projects, expenses and profit at a glance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery()),
+  errorComponent: () => <p role="alert" className="py-10 text-center">Could not load projects. Please refresh and try again.</p>,
+  notFoundComponent: () => <p className="py-10 text-center">Dashboard not found.</p>,
   component: Dashboard,
 });
 

@@ -13,10 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects/$id'
-import { Route as AuthenticatedProjectsNewRouteImport } from './routes/_authenticated/projects/new'
-import { Route as AuthenticatedProjectsIdEditRouteImport } from './routes/_authenticated/projects/$id_.edit'
+import { Route as AuthenticatedApprovedRouteRouteImport } from './routes/_authenticated/_approved/route'
+import { Route as AuthenticatedPendingVerificationRouteImport } from './routes/_authenticated/pending-verification'
+import { Route as AuthenticatedApprovedDashboardRouteImport } from './routes/_authenticated/_approved/dashboard'
+import { Route as AuthenticatedApprovedUsersRouteImport } from './routes/_authenticated/_approved/users'
+import { Route as AuthenticatedApprovedProjectsIdRouteImport } from './routes/_authenticated/_approved/projects/$id'
+import { Route as AuthenticatedApprovedProjectsNewRouteImport } from './routes/_authenticated/_approved/projects/new'
+import { Route as AuthenticatedApprovedProjectsIdEditRouteImport } from './routes/_authenticated/_approved/projects/$id_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,46 +40,69 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProjectsIdRoute = AuthenticatedProjectsIdRouteImport.update({
-  id: '/projects/$id',
-  path: '/projects/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProjectsNewRoute =
-  AuthenticatedProjectsNewRouteImport.update({
-    id: '/projects/new',
-    path: '/projects/new',
+const AuthenticatedApprovedRouteRoute =
+  AuthenticatedApprovedRouteRouteImport.update({
+    id: '/_approved',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedProjectsIdEditRoute =
-  AuthenticatedProjectsIdEditRouteImport.update({
+const AuthenticatedPendingVerificationRoute =
+  AuthenticatedPendingVerificationRouteImport.update({
+    id: '/pending-verification',
+    path: '/pending-verification',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedApprovedDashboardRoute =
+  AuthenticatedApprovedDashboardRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
+  } as any)
+const AuthenticatedApprovedUsersRoute =
+  AuthenticatedApprovedUsersRouteImport.update({
+    id: '/users',
+    path: '/users',
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
+  } as any)
+const AuthenticatedApprovedProjectsIdRoute =
+  AuthenticatedApprovedProjectsIdRouteImport.update({
+    id: '/projects/$id',
+    path: '/projects/$id',
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
+  } as any)
+const AuthenticatedApprovedProjectsNewRoute =
+  AuthenticatedApprovedProjectsNewRouteImport.update({
+    id: '/projects/new',
+    path: '/projects/new',
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
+  } as any)
+const AuthenticatedApprovedProjectsIdEditRoute =
+  AuthenticatedApprovedProjectsIdEditRouteImport.update({
     id: '/projects/$id_/edit',
     path: '/projects/$id/edit',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
-  '/projects/$id': typeof AuthenticatedProjectsIdRoute
-  '/projects/new': typeof AuthenticatedProjectsNewRoute
-  '/projects/$id/edit': typeof AuthenticatedProjectsIdEditRoute
+  '/pending-verification': typeof AuthenticatedPendingVerificationRoute
+  '/dashboard': typeof AuthenticatedApprovedDashboardRoute
+  '/users': typeof AuthenticatedApprovedUsersRoute
+  '/projects/$id': typeof AuthenticatedApprovedProjectsIdRoute
+  '/projects/new': typeof AuthenticatedApprovedProjectsNewRoute
+  '/projects/$id/edit': typeof AuthenticatedApprovedProjectsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
-  '/projects/$id': typeof AuthenticatedProjectsIdRoute
-  '/projects/new': typeof AuthenticatedProjectsNewRoute
-  '/projects/$id/edit': typeof AuthenticatedProjectsIdEditRoute
+  '/pending-verification': typeof AuthenticatedPendingVerificationRoute
+  '/dashboard': typeof AuthenticatedApprovedDashboardRoute
+  '/users': typeof AuthenticatedApprovedUsersRoute
+  '/projects/$id': typeof AuthenticatedApprovedProjectsIdRoute
+  '/projects/new': typeof AuthenticatedApprovedProjectsNewRoute
+  '/projects/$id/edit': typeof AuthenticatedApprovedProjectsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -84,10 +110,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
-  '/_authenticated/projects/new': typeof AuthenticatedProjectsNewRoute
-  '/_authenticated/projects/$id_/edit': typeof AuthenticatedProjectsIdEditRoute
+  '/_authenticated/_approved': typeof AuthenticatedApprovedRouteRouteWithChildren
+  '/_authenticated/pending-verification': typeof AuthenticatedPendingVerificationRoute
+  '/_authenticated/_approved/dashboard': typeof AuthenticatedApprovedDashboardRoute
+  '/_authenticated/_approved/users': typeof AuthenticatedApprovedUsersRoute
+  '/_authenticated/_approved/projects/$id': typeof AuthenticatedApprovedProjectsIdRoute
+  '/_authenticated/_approved/projects/new': typeof AuthenticatedApprovedProjectsNewRoute
+  '/_authenticated/_approved/projects/$id_/edit': typeof AuthenticatedApprovedProjectsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -95,7 +124,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/pending-verification'
     | '/dashboard'
+    | '/users'
     | '/projects/$id'
     | '/projects/new'
     | '/projects/$id/edit'
@@ -104,7 +135,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/pending-verification'
     | '/dashboard'
+    | '/users'
     | '/projects/$id'
     | '/projects/new'
     | '/projects/$id/edit'
@@ -114,10 +147,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
-    | '/_authenticated/dashboard'
-    | '/_authenticated/projects/$id'
-    | '/_authenticated/projects/new'
-    | '/_authenticated/projects/$id_/edit'
+    | '/_authenticated/_approved'
+    | '/_authenticated/pending-verification'
+    | '/_authenticated/_approved/dashboard'
+    | '/_authenticated/_approved/users'
+    | '/_authenticated/_approved/projects/$id'
+    | '/_authenticated/_approved/projects/new'
+    | '/_authenticated/_approved/projects/$id_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -157,49 +193,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
+    '/_authenticated/_approved': {
+      id: '/_authenticated/_approved'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedApprovedRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pending-verification': {
+      id: '/_authenticated/pending-verification'
+      path: '/pending-verification'
+      fullPath: '/pending-verification'
+      preLoaderRoute: typeof AuthenticatedPendingVerificationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_approved/dashboard': {
+      id: '/_authenticated/_approved/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedApprovedDashboardRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
     }
-    '/_authenticated/projects/$id': {
-      id: '/_authenticated/projects/$id'
+    '/_authenticated/_approved/users': {
+      id: '/_authenticated/_approved/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthenticatedApprovedUsersRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
+    }
+    '/_authenticated/_approved/projects/$id': {
+      id: '/_authenticated/_approved/projects/$id'
       path: '/projects/$id'
       fullPath: '/projects/$id'
-      preLoaderRoute: typeof AuthenticatedProjectsIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedApprovedProjectsIdRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
     }
-    '/_authenticated/projects/new': {
-      id: '/_authenticated/projects/new'
+    '/_authenticated/_approved/projects/new': {
+      id: '/_authenticated/_approved/projects/new'
       path: '/projects/new'
       fullPath: '/projects/new'
-      preLoaderRoute: typeof AuthenticatedProjectsNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedApprovedProjectsNewRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
     }
-    '/_authenticated/projects/$id_/edit': {
-      id: '/_authenticated/projects/$id_/edit'
+    '/_authenticated/_approved/projects/$id_/edit': {
+      id: '/_authenticated/_approved/projects/$id_/edit'
       path: '/projects/$id/edit'
       fullPath: '/projects/$id/edit'
-      preLoaderRoute: typeof AuthenticatedProjectsIdEditRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedApprovedProjectsIdEditRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
     }
   }
 }
 
+interface AuthenticatedApprovedRouteRouteChildren {
+  AuthenticatedApprovedDashboardRoute: typeof AuthenticatedApprovedDashboardRoute
+  AuthenticatedApprovedUsersRoute: typeof AuthenticatedApprovedUsersRoute
+  AuthenticatedApprovedProjectsIdRoute: typeof AuthenticatedApprovedProjectsIdRoute
+  AuthenticatedApprovedProjectsNewRoute: typeof AuthenticatedApprovedProjectsNewRoute
+  AuthenticatedApprovedProjectsIdEditRoute: typeof AuthenticatedApprovedProjectsIdEditRoute
+}
+
+const AuthenticatedApprovedRouteRouteChildren: AuthenticatedApprovedRouteRouteChildren =
+  {
+    AuthenticatedApprovedDashboardRoute: AuthenticatedApprovedDashboardRoute,
+    AuthenticatedApprovedUsersRoute: AuthenticatedApprovedUsersRoute,
+    AuthenticatedApprovedProjectsIdRoute: AuthenticatedApprovedProjectsIdRoute,
+    AuthenticatedApprovedProjectsNewRoute:
+      AuthenticatedApprovedProjectsNewRoute,
+    AuthenticatedApprovedProjectsIdEditRoute:
+      AuthenticatedApprovedProjectsIdEditRoute,
+  }
+
+const AuthenticatedApprovedRouteRouteWithChildren =
+  AuthenticatedApprovedRouteRoute._addFileChildren(
+    AuthenticatedApprovedRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedProjectsIdRoute: typeof AuthenticatedProjectsIdRoute
-  AuthenticatedProjectsNewRoute: typeof AuthenticatedProjectsNewRoute
-  AuthenticatedProjectsIdEditRoute: typeof AuthenticatedProjectsIdEditRoute
+  AuthenticatedApprovedRouteRoute: typeof AuthenticatedApprovedRouteRouteWithChildren
+  AuthenticatedPendingVerificationRoute: typeof AuthenticatedPendingVerificationRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedProjectsIdRoute: AuthenticatedProjectsIdRoute,
-  AuthenticatedProjectsNewRoute: AuthenticatedProjectsNewRoute,
-  AuthenticatedProjectsIdEditRoute: AuthenticatedProjectsIdEditRoute,
+  AuthenticatedApprovedRouteRoute: AuthenticatedApprovedRouteRouteWithChildren,
+  AuthenticatedPendingVerificationRoute: AuthenticatedPendingVerificationRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

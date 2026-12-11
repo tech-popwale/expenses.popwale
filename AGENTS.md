@@ -42,3 +42,6 @@ use the editor.
 - Financial breakdown charts use Shadcn ChartContainer with Recharts, the shared calculator totals, and appear only on saved project details. Why: accessible interactive charts stay consistent with the design system and summary amounts without crowding data entry.
 - Dashboard pagination uses a shared page helper after filtering and sorting, with the page stored in URL search. Why: mobile and desktop show identical results while summary totals remain account-wide.
 - Google sign-in uses Supabase OAuth and returns to the public auth page before validated-session navigation. Why: the external Supabase project owns accounts and protected pages cannot receive OAuth callbacks safely.
+
+- Role approval lives in a nested pathless layout, leaving the managed session gate intact; restrictive RLS also blocks pending users from projects and expenses. Why: UI checks alone cannot protect direct requests.
+- Roles are stored separately and changed only through an authenticated, superadmin-checked database operation with expected-role conflict detection and transaction locking. Why: prevents escalation and concurrent lockout.

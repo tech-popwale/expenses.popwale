@@ -4,8 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { ProjectForm } from "@/components/app/ProjectForm";
 import { projectQuery } from "@/lib/projects";
 
-export const Route = createFileRoute("/_authenticated/projects/$id_/edit")({
-  head: () => ({ meta: [ { title: "Edit Project" }, { name: "description", content: "Edit project details and expenses." }, { property: "og:title", content: "Edit Project" }, { property: "og:description", content: "Edit project details and expenses." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
+export const Route = createFileRoute("/_authenticated/_approved/projects/$id_/edit")({
+  head: () => ({ meta: [ { title: "Edit Project · Popwale" }, { name: "description", content: "Edit project details and expenses." }, { property: "og:title", content: "Edit Project · Popwale" }, { property: "og:description", content: "Edit project details and expenses." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
     if (!p) throw notFound();

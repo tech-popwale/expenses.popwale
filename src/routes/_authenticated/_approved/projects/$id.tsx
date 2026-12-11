@@ -9,8 +9,8 @@ import { FinancialSummary } from "@/components/app/FinancialSummary";
 import { projectQuery, projectLabel, deleteProject } from "@/lib/projects";
 import { CATEGORIES, PROJECT_TYPES, entryTotal } from "@/lib/calc";
 
-export const Route = createFileRoute("/_authenticated/projects/$id")({
-  head: () => ({ meta: [ { title: "Project Details" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
+export const Route = createFileRoute("/_authenticated/_approved/projects/$id")({
+  head: () => ({ meta: [ { title: "Project Details · Popwale" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details · Popwale" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
     if (!p) throw notFound();

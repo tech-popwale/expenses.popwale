@@ -179,11 +179,7 @@ export type Database = {
     }
     Functions: {
       assign_user_role: {
-        Args: {
-          _expected_role: Database["public"]["Enums"]["app_role"]
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
+        Args: { _expected_role: string; _role: string; _user_id: string }
         Returns: undefined
       }
       has_role: {
