@@ -48,12 +48,18 @@ function Layout() {
   useEffect(() => {
     if (prevRoleRef.current === role) return;
     prevRoleRef.current = role;
-    void router.invalidate();
-    if (pathnameRef.current === "/pending-verification" && role) {
-      void navigate({ to: accessDestination(role), replace: true });
-    } else if (pathnameRef.current !== "/pending-verification" && role === null) {
-      void navigate({ to: "/pending-verification", replace: true });
-    }
+    let active = true;
+    void router.invalidate().then(() => {
+      if (!active) return;
+      if (pathnameRef.current === "/pending-verification" && role) {
+        void navigate({ to: accessDestination(role), replace: true });
+      } else if (pathnameRef.current !== "/pending-verification" && role === null) {
+        void navigate({ to: "/pending-verification", replace: true });
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [role, router, navigate]);
 
   useEffect(() => {
@@ -61,18 +67,12 @@ function Layout() {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
       if (changedUserId && changedUserId !== user.id) return;
       try {
-        const nextRole = await queryClient.fetchQuery(accessQuery(user.id));
-        await router.invalidate();
-        if (pathnameRef.current === "/pending-verification" && nextRole) {
-          void navigate({ to: accessDestination(nextRole), replace: true });
-        } else if (pathnameRef.current !== "/pending-verification" && nextRole === null) {
-          void navigate({ to: "/pending-verification", replace: true });
-        }
+        await queryClient.fetchQuery(accessQuery(user.id));
       } catch {
         // Keep current view if a transient network error occurs during realtime refresh.
       }
     });
-  }, [user.id, queryClient, router, navigate]);
+  }, [user.id, queryClient]);
 
   useEffect(() => {
     if (!switchingLang) return undefined;
