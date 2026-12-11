@@ -1,0 +1,58 @@
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Clock3, RefreshCw, LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { accessQuery, accessDestination } from "@/lib/access";
+import { Button } from "@/components/ui/button";
+import { AccessError } from "@/components/app/AccessError";
+import logo from "@/assets/popwale-logo.webp.asset.json";
+
+export const Route = createFileRoute("/_authenticated/pending-verification")({
+  head: () => ({ meta: [
+    { title: "Pending Verification · Popwale" },
+    { name: "description", content: "Your Popwale account is awaiting approval." },
+    { property: "og:title", content: "Pending Verification · Popwale" },
+    { property: "og:description", content: "Your Popwale account is awaiting approval." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
+  errorComponent: AccessError,
+  component: PendingVerification,
+});
+
+function PendingVerification() {
+  const { user } = Route.useRouteContext();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const router = useRouter();
+  const check = useMutation({
+    mutationFn: () => queryClient.fetchQuery(accessQuery(user.id)),
+    onSuccess: async (role) => {
+      if (role) { await router.invalidate(); await navigate({ to: accessDestination(role), replace: true }); }
+      else toast.info("Your account is still awaiting approval.");
+    },
+    onError: () => toast.error("Could not check approval. Please try again."),
+  });
+  const leave = useMutation({
+    mutationFn: async () => {
+      await queryClient.cancelQueries(); queryClient.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      await navigate({ to: "/auth", replace: true });
+    },
+    onError: () => toast.error("Could not sign out. Please try again."),
+  });
+  return <div className="mx-auto max-w-md py-10 text-center sm:py-16">
+    <img src={logo.url} alt="Popwale" width={1160} height={509} className="mx-auto mb-8 h-auto w-40" />
+    <Clock3 className="mx-auto mb-5 size-10 text-primary" />
+    <h1 className="text-2xl">Pending Verification</h1>
+    <p className="mt-4 text-sm font-light leading-relaxed text-muted-foreground">Your account is awaiting approval by a superadmin. You’ll be able to use the application once approved.</p>
+    <p className="mt-3 break-all text-sm font-light">{user.email}</p>
+    <div className="mt-8 flex flex-col gap-3">
+      <Button className="h-11" onClick={() => leave.mutate()} disabled={leave.isPending || check.isPending}><LogOut className="size-4" />{leave.isPending ? "Signing out…" : "Go to Auth Page"}</Button>
+      <Button variant="outline" className="h-11 bg-card shadow-none" onClick={() => check.mutate()} disabled={leave.isPending || check.isPending}><RefreshCw className="size-4" />{check.isPending ? "Checking…" : "Check approval"}</Button>
+    </div>
+  </div>;
+}
