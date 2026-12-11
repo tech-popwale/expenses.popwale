@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import logo from "@/assets/popwale-logo.webp.asset.json";
 import { GoogleMark } from "@/components/app/GoogleMark";
 import { signInWithGoogle } from "@/lib/google-sign-in";
@@ -105,20 +104,15 @@ function AuthPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="full-name" className="justify-center">Full name</Label>
-                  <Input id="full-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-11 text-center" />
+                  <Input id="full-name" aria-label="Full name" placeholder="Full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-11 text-center placeholder:text-muted-foreground/70" />
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="justify-center">Email</Label>
-                <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-11 text-center" />
+                <Input id="email" aria-label="Email" placeholder="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-11 text-center placeholder:text-muted-foreground/70" />
               </div>
               {mode !== "forgot" && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-center">
-                    <Label htmlFor="password">Password</Label>
-                  </div>
-                  <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="h-11 text-center" />
+                  <Input id="password" aria-label="Password" placeholder="Password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="h-11 text-center placeholder:text-muted-foreground/70" />
                   {mode === "signin" && <Button type="button" variant="link" size="sm" onClick={() => setMode("forgot")} className="h-auto py-1 text-xs font-light">Forgot password?</Button>}
                 </div>
               )}
