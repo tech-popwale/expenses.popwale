@@ -9,3 +9,7 @@
 - [x] Dashboard View buttons and financial breakdown chart on project details
 - [x] Company logo, centered auth page, Google sign-in button and branded setup guide
 - [ ] Live Google sign-in verification — blocked until the owner configures Google credentials and enables the Google provider in external Supabase
+
+- [ ] Two-role approval enforcement and pending verification page
+- [ ] Superadmin Users & Roles management and access-rule tests
+- [ ] Bootstrap chosen superadmin — waiting for account email
