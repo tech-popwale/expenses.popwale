@@ -3,7 +3,7 @@ import { FullscreenLoaderProvider, useFullscreenLoader } from "@/components/app/
 import { LanguageSwitcher } from "@/components/app/LanguageSwitcher";
 import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useIsMutating, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Languages, Loader2, LogOut, Plus, ShieldCheck, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { accessDestination, accessQuery } from "@/lib/access";
@@ -32,9 +32,29 @@ function Layout() {
   const { isLoading, pendingPathname } = useRouterState({
     select: (s) => ({ isLoading: s.isLoading, pendingPathname: s.location.pathname }),
   });
-  const { data: role } = useQuery({ ...accessQuery(user.id), enabled: !!user.id });
+  const { data: role } = useQuery({
+    ...accessQuery(user.id),
+    enabled: !!user.id,
+    refetchInterval: () => (typeof navigator !== "undefined" && !navigator.onLine ? false : 1000),
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+  });
   const [signingOut, setSigningOut] = useState(false);
   const [switchingLang, setSwitchingLang] = useState(false);
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+  const prevRoleRef = useRef<typeof role>(role);
+
+  useEffect(() => {
+    if (prevRoleRef.current === role) return;
+    prevRoleRef.current = role;
+    void router.invalidate();
+    if (pathnameRef.current === "/pending-verification" && role) {
+      void navigate({ to: accessDestination(role), replace: true });
+    } else if (pathnameRef.current !== "/pending-verification" && role === null) {
+      void navigate({ to: "/pending-verification", replace: true });
+    }
+  }, [role, router, navigate]);
 
   useEffect(() => {
     return subscribeToRoleChanges(async (changedUserId) => {
@@ -43,14 +63,16 @@ function Layout() {
       try {
         const nextRole = await queryClient.fetchQuery(accessQuery(user.id));
         await router.invalidate();
-        if (pathname === "/pending-verification" && nextRole) {
+        if (pathnameRef.current === "/pending-verification" && nextRole) {
           void navigate({ to: accessDestination(nextRole), replace: true });
+        } else if (pathnameRef.current !== "/pending-verification" && nextRole === null) {
+          void navigate({ to: "/pending-verification", replace: true });
         }
       } catch {
         // Keep current view if a transient network error occurs during realtime refresh.
       }
     });
-  }, [user.id, pathname, queryClient, router, navigate]);
+  }, [user.id, queryClient, router, navigate]);
 
   useEffect(() => {
     if (!switchingLang) return undefined;

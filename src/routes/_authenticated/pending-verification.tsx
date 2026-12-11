@@ -1,7 +1,6 @@
 import { useLanguage } from "@/lib/language";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Clock3, Loader2, LogOut, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,18 +29,6 @@ function PendingVerification() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
-  const { data: liveRole } = useQuery({
-    ...accessQuery(user.id),
-    refetchInterval: () => (typeof navigator !== "undefined" && !navigator.onLine ? false : 1000),
-    refetchIntervalInBackground: true,
-    refetchOnWindowFocus: true,
-  });
-
-  useEffect(() => {
-    if (!liveRole) return;
-    void router.invalidate().then(() => navigate({ to: accessDestination(liveRole), replace: true }));
-  }, [liveRole, router, navigate]);
-
   const check = useMutation({
     mutationFn: () => queryClient.fetchQuery(accessQuery(user.id)),
     onSuccess: async (role) => {
