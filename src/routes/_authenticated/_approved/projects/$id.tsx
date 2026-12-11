@@ -1,3 +1,4 @@
+import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
@@ -15,12 +16,13 @@ export const Route = createFileRoute("/_authenticated/_approved/projects/$id")({
     const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
     if (!p) throw notFound();
   },
-  notFoundComponent: () => <p className="py-10 text-center font-light">Project not found. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
-  errorComponent: () => <p className="py-10 text-center font-light">Could not load this project. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
+  notFoundComponent: () => <p className="py-10 text-center font-light"><Text>Project not found.</Text> <Link to="/dashboard" className="text-primary"><Text>Back to dashboard</Text></Link></p>,
+  errorComponent: () => <p className="py-10 text-center font-light"><Text>Could not load this project.</Text> <Link to="/dashboard" className="text-primary"><Text>Back to dashboard</Text></Link></p>,
   component: View,
 });
 
 function View() {
+  const { t, language, locale, errorText } = useLanguage();
   const { id } = Route.useParams();
   const { data: p } = useSuspenseQuery(projectQuery(id));
   const navigate = useNavigate();
@@ -30,49 +32,49 @@ function View() {
     onSuccess: async () => {
       qc.removeQueries({ queryKey: ["projects", id] });
       await qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Project deleted");
+      toast.success(t("Project deleted"));
       void navigate({ to: "/dashboard" });
     },
-    onError: () => toast.error("Could not delete project"),
+    onError: () => toast.error(t("Could not delete project")),
   });
   if (!p) return null;
   const type = p.project_type === "other" ? p.other_project_type : PROJECT_TYPES.find((t) => t.key === p.project_type)?.label;
   const details: [string, string | null | undefined][] = [
-    ["Date", new Date(p.project_timestamp).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })],
-    ["Client Name", p.client_name],
-    ["Phone Number", p.phone_number],
-    ["Address", p.address],
-    ["City", p.city],
-    ["Project Type", type],
-    ["Interior", p.interior === null ? null : p.interior ? "Yes" : "No"],
-    ["Interior Name", p.interior ? p.interior_name : null],
-    ["Total SQFT", p.total_sqft != null ? String(p.total_sqft) : null],
-    ["Source", p.source],
-    ["GST Status", p.gst_status === "with_gst" ? "With GST" : p.gst_status === "without_gst" ? "Without GST" : null],
+    [t("Date"), new Date(p.project_timestamp).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })],
+    [t("Client Name"), p.client_name],
+    [t("Phone Number"), p.phone_number],
+    [t("Address"), p.address],
+    [t("City"), p.city],
+    [t("Project Type"), type],
+    [t("Interior"), p.interior === null ? null : p.interior ? t("Yes") : t("No")],
+    [t("Interior Name"), p.interior ? p.interior_name : null],
+    [t("Total SQFT"), p.total_sqft != null ? String(p.total_sqft) : null],
+    [t("Source"), p.source],
+    [t("GST Status"), p.gst_status === "with_gst" ? t("With GST") : p.gst_status === "without_gst" ? t("Without GST") : null],
   ];
 
   return (
     <div className="space-y-6">
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> Dashboard</Link>
+      <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Dashboard")}</Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="break-words text-2xl sm:text-3xl">{projectLabel(p)}</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">Project amount <Money value={Number(p.project_amount)} /></p>
+          <p className="mt-1 text-sm font-light text-muted-foreground">{t("Project amount")} <Money value={Number(p.project_amount)} /></p>
         </div>
         <div className="flex gap-2">
-          <Button asChild className="h-11 flex-1 sm:flex-none"><Link to="/projects/$id/edit" params={{ id }}><Pencil className="size-4" /> Edit Project</Link></Button>
+          <Button asChild className="h-11 flex-1 sm:flex-none"><Link to="/projects/$id/edit" params={{ id }}><Pencil className="size-4" /> {t("Edit Project")}</Link></Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" className="h-11" aria-label="Delete project"><Trash2 className="size-4" /></Button>
+              <Button variant="outline" className="h-11" aria-label={t("Delete project")}><Trash2 className="size-4" /></Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this project?</AlertDialogTitle>
-                <AlertDialogDescription>This removes the project and all of its expenses. It cannot be undone.</AlertDialogDescription>
+                <AlertDialogTitle>{t("Delete this project?")}</AlertDialogTitle>
+                <AlertDialogDescription>{t("This removes the project and all of its expenses. It cannot be undone.")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => del.mutate()}>Delete</AlertDialogAction>
+                <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => del.mutate()}>{t("Delete")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -82,7 +84,7 @@ function View() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-6">
           <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
-            <h2 className="mb-4 text-lg">Project Details</h2>
+            <h2 className="mb-4 text-lg">{t("Project Details")}</h2>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               {details.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="min-w-0">
@@ -93,7 +95,7 @@ function View() {
             </dl>
           </section>
           <section className="rounded-3xl border border-border bg-card p-4 sm:p-6">
-            <h2 className="mb-4 text-lg">Expenses</h2>
+            <h2 className="mb-4 text-lg">{t("Expenses")}</h2>
             <div className="space-y-4">
               {CATEGORIES.map((c) => {
                 const list = p.expenses.filter((e) => e.expense_category === c.key);
@@ -104,7 +106,7 @@ function View() {
                       <span>{c.label}</span><span><Money value={total} /></span>
                     </div>
                     {list.length === 0 ? (
-                      <p className="px-5 py-3 text-sm font-light text-muted-foreground">No entries</p>
+                      <p className="px-5 py-3 text-sm font-light text-muted-foreground">{t("No entries")}</p>
                     ) : (
                       <ul className="divide-y divide-border text-sm">
                         {list.map((e) => (

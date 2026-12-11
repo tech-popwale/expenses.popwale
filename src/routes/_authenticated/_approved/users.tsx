@@ -1,3 +1,4 @@
+import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute, redirect, Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -32,18 +33,20 @@ export const Route = createFileRoute("/_authenticated/_approved/users")({
     { name: "robots", content: "noindex" },
   ] }),
   pendingMs: 300,
-  pendingComponent: () => <p role="status" className="py-10 text-center text-muted-foreground">Loading users…</p>,
+  pendingComponent: () => <p role="status" className="py-10 text-center text-muted-foreground"><Text>Loading users…</Text></p>,
   errorComponent: UsersError,
-  notFoundComponent: () => <p className="py-10 text-center">Users page not found.</p>,
+  notFoundComponent: () => <p className="py-10 text-center"><Text>Users page not found.</Text></p>,
   component: UsersPage,
 });
 
 function UsersError() {
+  const { t, language, locale, errorText } = useLanguage();
   const router = useRouter();
-  return <div role="alert" className="space-y-4 py-10 text-center"><p>Could not load users. Please try again.</p><Button onClick={() => void router.invalidate()}>Try again</Button></div>;
+  return <div role="alert" className="space-y-4 py-10 text-center"><p>{t("Could not load users. Please try again.")}</p><Button onClick={() => void router.invalidate()}>{t("Try again")}</Button></div>;
 }
 
 function UsersPage() {
+  const { t, language, locale, errorText } = useLanguage();
   const { user: viewer } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -52,15 +55,16 @@ function UsersPage() {
   const { data, isFetching } = useSuspenseQuery(usersQuery(viewer.id, page, search.q ?? ""));
   const pageCount = Math.max(1, Math.ceil(data.count / USERS_PER_PAGE));
   return <div className="space-y-6">
-    <Button asChild variant="link" className="h-auto p-0 text-muted-foreground"><Link to="/dashboard"><ArrowLeft className="size-4" />Dashboard</Link></Button>
-    <div className="flex items-center justify-between gap-4"><h1 className="text-2xl sm:text-3xl">Users &amp; Roles</h1><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label="Refresh users" title="Refresh users" disabled={isFetching} onClick={() => void router.invalidate()}><RefreshCw className="size-4" /></Button></div>
-    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-light text-muted-foreground">{data.count} accounts</p><Input value={search.q ?? ""} placeholder="Search name or email" aria-label="Search name or email" className="h-11 sm:w-72" maxLength={120} onChange={(e) => { const q = e.target.value; void navigate({ search: q ? { q } : {}, replace: true }); }} /></div>
-    {data.users.length ? <ul className="space-y-3">{data.users.map((user) => <UserRow key={`${user.id}-${user.role}`} user={user} viewerId={viewer.id} />)}</ul> : <p className="py-10 text-center text-sm text-muted-foreground">No accounts match your search.</p>}
-    <nav aria-label="User pagination" className="flex items-center justify-between gap-3 border-t border-border pt-4"><p className="text-sm font-light text-muted-foreground">Page {page} of {pageCount}</p><div className="flex gap-2"><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label="Previous users page" disabled={page === 1 || isFetching} onClick={() => void navigate({ search: { ...search, page: page - 1 } })}><ChevronLeft className="size-4" /></Button><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label="Next users page" disabled={page >= pageCount || isFetching} onClick={() => void navigate({ search: { ...search, page: page + 1 } })}><ChevronRight className="size-4" /></Button></div></nav>
+    <Button asChild variant="link" className="h-auto p-0 text-muted-foreground"><Link to="/dashboard"><ArrowLeft className="size-4" />{t("Dashboard")}</Link></Button>
+    <div className="flex items-center justify-between gap-4"><h1 className="text-2xl sm:text-3xl">{t("Users & Roles")}</h1><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label={t("Refresh users")} title={t("Refresh users")} disabled={isFetching} onClick={() => void router.invalidate()}><RefreshCw className="size-4" /></Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-light text-muted-foreground">{data.count} {t("accounts")}</p><Input value={search.q ?? ""} placeholder={t("Search name or email")} aria-label={t("Search name or email")} className="h-11 sm:w-72" maxLength={120} onChange={(e) => { const q = e.target.value; void navigate({ search: q ? { q } : {}, replace: true }); }} /></div>
+    {data.users.length ? <ul className="space-y-3">{data.users.map((user) => <UserRow key={`${user.id}-${user.role}`} user={user} viewerId={viewer.id} />)}</ul> : <p className="py-10 text-center text-sm text-muted-foreground">{t("No accounts match your search.")}</p>}
+    <nav aria-label={t("User pagination")} className="flex items-center justify-between gap-3 border-t border-border pt-4"><p className="text-sm font-light text-muted-foreground">Page {page} of {pageCount}</p><div className="flex gap-2"><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label={t("Previous users page")} disabled={page === 1 || isFetching} onClick={() => void navigate({ search: { ...search, page: page - 1 } })}><ChevronLeft className="size-4" /></Button><Button variant="outline" size="icon" className="size-11 bg-card shadow-none" aria-label={t("Next users page")} disabled={page >= pageCount || isFetching} onClick={() => void navigate({ search: { ...search, page: page + 1 } })}><ChevronRight className="size-4" /></Button></div></nav>
   </div>;
 }
 
 function UserRow({ user, viewerId }: { user: ManagedUser; viewerId: string }) {
+  const { t, language, locale, errorText } = useLanguage();
   const qc = useQueryClient();
   const [chosen, setChosen] = useState<AppRole | "pending">(user.role ?? "admin");
   const [open, setOpen] = useState(false);
@@ -69,18 +73,18 @@ function UserRow({ user, viewerId }: { user: ManagedUser; viewerId: string }) {
     mutationFn: () => assignRole(user, chosen === "pending" ? null : chosen),
     onSuccess: async () => {
       setOpen(false);
-      toast.success(chosen === "pending" ? "Access revoked" : `Account approved as ${chosen}`);
+      toast.success(chosen === "pending" ? t("Access revoked") : `Account approved as ${chosen}`);
       await qc.invalidateQueries({ queryKey: ["users"] });
       await qc.invalidateQueries({ queryKey: ["access", user.id] });
     },
     onError: async (error) => { toast.error(error.message); await qc.invalidateQueries({ queryKey: ["users"] }); },
   });
-  const label = user.role === "superadmin" ? "Superadmin" : user.role === "admin" ? "Admin" : "Pending Verification";
+  const label = user.role === "superadmin" ? t("Superadmin") : user.role === "admin" ? t("Admin") : t("Pending Verification");
   return <li className="rounded-3xl border border-border bg-card p-4 sm:p-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="break-words">{user.full_name || "Unnamed account"}</h2><span className="rounded-full bg-accent px-3 py-1 text-xs">{label}{own ? " · You" : ""}</span></div><p className="mt-1 break-all text-sm font-light text-muted-foreground">{user.email || "No email available"}</p><p className="mt-2 text-xs font-light text-muted-foreground">Joined {new Date(user.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p></div>
-      {!own && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:w-80"><Select value={chosen} onValueChange={(v) => { if (v === "admin" || v === "superadmin" || v === "pending") setChosen(v); }} disabled={mutation.isPending}><SelectTrigger aria-label={`Role for ${user.email}`} className="h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="admin">Admin</SelectItem><SelectItem value="superadmin">Superadmin</SelectItem><SelectItem value="pending">Pending</SelectItem></SelectContent></Select>
-      <AlertDialog open={open} onOpenChange={(value) => { if (!mutation.isPending) setOpen(value); }}><AlertDialogTrigger asChild><Button className="h-11 w-28" disabled={mutation.isPending || chosen === (user.role ?? "pending")}><ShieldCheck className="size-4" />{mutation.isPending ? "Saving…" : user.role ? "Update" : "Approve"}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{chosen === "pending" ? "Revoke access?" : `Assign ${chosen} role?`}</AlertDialogTitle><AlertDialogDescription className="break-all">{user.email}. {chosen === "superadmin" ? "This account will be able to manage all users and roles." : chosen === "pending" ? "This account will no longer have access to projects." : "This account will be able to use the application and manage its own projects."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel><AlertDialogAction disabled={mutation.isPending} onClick={(event) => { event.preventDefault(); mutation.mutate(); }}>{mutation.isPending ? "Saving…" : "Confirm"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div>}
+      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="break-words">{user.full_name || t("Unnamed account")}</h2><span className="rounded-full bg-accent px-3 py-1 text-xs">{label}{own ? t(" · You") : ""}</span></div><p className="mt-1 break-all text-sm font-light text-muted-foreground">{user.email || t("No email available")}</p><p className="mt-2 text-xs font-light text-muted-foreground">{t("Joined")} {new Date(user.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p></div>
+      {!own && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:w-80"><Select value={chosen} onValueChange={(v) => { if (v === "admin" || v === "superadmin" || v === "pending") setChosen(v); }} disabled={mutation.isPending}><SelectTrigger aria-label={`Role for ${user.email}`} className="h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="admin">{t("Admin")}</SelectItem><SelectItem value="superadmin">{t("Superadmin")}</SelectItem><SelectItem value="pending">{t("Pending")}</SelectItem></SelectContent></Select>
+      <AlertDialog open={open} onOpenChange={(value) => { if (!mutation.isPending) setOpen(value); }}><AlertDialogTrigger asChild><Button className="h-11 w-28" disabled={mutation.isPending || chosen === (user.role ?? "pending")}><ShieldCheck className="size-4" />{mutation.isPending ? t("Saving…") : user.role ? t("Update") : t("Approve")}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{chosen === "pending" ? t("Revoke access?") : `Assign ${chosen} role?`}</AlertDialogTitle><AlertDialogDescription className="break-all">{user.email}. {chosen === "superadmin" ? t("This account will be able to manage all users and roles.") : chosen === "pending" ? t("This account will no longer have access to projects.") : t("This account will be able to use the application and manage its own projects.")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={mutation.isPending}>{t("Cancel")}</AlertDialogCancel><AlertDialogAction disabled={mutation.isPending} onClick={(event) => { event.preventDefault(); mutation.mutate(); }}>{mutation.isPending ? t("Saving…") : t("Confirm")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div>}
     </div>
   </li>;
 }

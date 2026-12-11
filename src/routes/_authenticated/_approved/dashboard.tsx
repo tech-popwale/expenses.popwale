@@ -1,3 +1,4 @@
+import { useLanguage, Text } from "@/lib/language";
 import type React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -37,14 +38,15 @@ export const Route = createFileRoute("/_authenticated/_approved/dashboard")({
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery()),
-  errorComponent: () => <p role="alert" className="py-10 text-center">Could not load projects. Please refresh and try again.</p>,
-  notFoundComponent: () => <p className="py-10 text-center">Dashboard not found.</p>,
+  errorComponent: () => <p role="alert" className="py-10 text-center"><Text>Could not load projects. Please refresh and try again.</Text></p>,
+  notFoundComponent: () => <p className="py-10 text-center"><Text>Dashboard not found.</Text></p>,
   component: Dashboard,
 });
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 function Dashboard() {
+  const { t, language, locale, errorText } = useLanguage();
   const { data } = useSuspenseQuery(projectsQuery());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -71,30 +73,30 @@ function Dashboard() {
     <div className="space-y-6 sm:space-y-8">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl">Dashboard</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">All your saved projects</p>
+          <h1 className="text-2xl sm:text-3xl">{t("Dashboard")}</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">{t("All your saved projects")}</p>
         </div>
         <Button asChild className="h-11 shrink-0">
-          <Link to="/projects/new"><Plus className="size-4" /> Create Project</Link>
+          <Link to="/projects/new"><Plus className="size-4" /> {t("Create Project")}</Link>
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Total Projects" value={String(data.length)} />
-        <Stat label="Total Project Value" value={<Money value={totals.value} />} />
-        <Stat label="Total Expenses" value={<Money value={totals.exp} />} />
-        <Stat label="Total Profit" value={<Money value={totals.value - totals.exp} />} tone={totals.value - totals.exp < 0 ? "neg" : "pos"} />
+        <Stat label={t("Total Projects")} value={String(data.length)} />
+        <Stat label={t("Total Project Value")} value={<Money value={totals.value} />} />
+        <Stat label={t("Total Expenses")} value={<Money value={totals.exp} />} />
+        <Stat label={t("Total Profit")} value={<Money value={totals.value - totals.exp} />} tone={totals.value - totals.exp < 0 ? "neg" : "pos"} />
       </div>
 
       <section className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg">All Projects</h2>
+          <h2 className="text-lg">{t("All Projects")}</h2>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search project or client"
-                aria-label="Search project or client"
+                placeholder={t("Search project or client")}
+                aria-label={t("Search project or client")}
                 defaultValue={search.q ?? ""}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -104,7 +106,7 @@ function Dashboard() {
               />
             </div>
             <Select value={sort} onValueChange={(v) => void navigate({ search: (prev) => ({ ...prev, sort: v, page: 1 }), replace: true })}>
-              <SelectTrigger className="h-10 sm:w-48" aria-label="Sort by"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10 sm:w-48" aria-label={t("Sort by")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {SORTS.map((s) => <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>)}
               </SelectContent>
@@ -114,9 +116,9 @@ function Dashboard() {
 
         {list.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="font-light text-muted-foreground">{data.length ? "No projects match your search." : "No projects yet."}</p>
+            <p className="font-light text-muted-foreground">{data.length ? t("No projects match your search.") : t("No projects yet.")}</p>
             {!data.length && (
-              <Button asChild variant="outline" className="mt-4"><Link to="/projects/new"><Plus className="size-4" /> Create your first project</Link></Button>
+              <Button asChild variant="outline" className="mt-4"><Link to="/projects/new"><Plus className="size-4" /> {t("Create your first project")}</Link></Button>
             )}
           </div>
         ) : (
@@ -136,8 +138,8 @@ function Dashboard() {
                       </div>
                     </div>
                   <div className="mt-4 flex gap-2">
-                    <Button asChild variant="outline" className="h-10 flex-1 bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> View Details</Link></Button>
-                    <Button asChild variant="ghost" className="h-10"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> Edit</Link></Button>
+                    <Button asChild variant="outline" className="h-10 flex-1 bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> {t("View Details")}</Link></Button>
+                    <Button asChild variant="ghost" className="h-10"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> {t("Edit")}</Link></Button>
                   </div>
                 </li>
               ))}
@@ -146,7 +148,7 @@ function Dashboard() {
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <tr className="border-b border-border">
-                    {["Project", "Client", "Phone", "Date", "Project Amount", "Expenses", "Net Profit", "Action"].map((h, i) => (
+                    {[t("Project"), t("Client"), t("Phone"), t("Date"), t("Project Amount"), t("Expenses"), t("Net Profit"), t("Action")].map((h, i) => (
                       <th key={h} className={`px-4 py-3 font-light ${i >= 4 && i <= 6 ? "text-right" : ""}`}>{h}</th>
                     ))}
                   </tr>
@@ -163,8 +165,8 @@ function Dashboard() {
                       <td className={`px-4 py-3 text-right ${s.netProfit < 0 ? "text-destructive" : "text-primary"}`}><Money value={s.netProfit} /></td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <div className="flex gap-2">
-                          <Button asChild variant="outline" size="sm" className="bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> View</Link></Button>
-                          <Button asChild variant="ghost" size="sm"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> Edit</Link></Button>
+                          <Button asChild variant="outline" size="sm" className="bg-card shadow-none"><Link to="/projects/$id" params={{ id: p.id }}><Eye className="size-4" /> {t("View")}</Link></Button>
+                          <Button asChild variant="ghost" size="sm"><Link to="/projects/$id/edit" params={{ id: p.id }}><Pencil className="size-4" /> {t("Edit")}</Link></Button>
                         </div>
                       </td>
                     </tr>
@@ -172,12 +174,12 @@ function Dashboard() {
                 </tbody>
               </table>
             </div>
-            <nav aria-label="Project pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4">
+            <nav aria-label={t("Project pagination")} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4">
               <p className="text-xs font-light text-muted-foreground">{pagination.start}–{pagination.end} of {list.length} projects</p>
               <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label="Previous page" title="Previous page" disabled={pagination.page === 1} onClick={() => goToPage(pagination.page - 1)}><ChevronLeft className="size-4" /></Button>
+                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label={t("Previous page")} title={t("Previous page")} disabled={pagination.page === 1} onClick={() => goToPage(pagination.page - 1)}><ChevronLeft className="size-4" /></Button>
                 <span className="min-w-20 text-center text-xs tabular-nums" aria-live="polite">Page {pagination.page} of {pagination.pageCount}</span>
-                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label="Next page" title="Next page" disabled={pagination.page === pagination.pageCount} onClick={() => goToPage(pagination.page + 1)}><ChevronRight className="size-4" /></Button>
+                <Button type="button" variant="outline" size="icon" className="size-10 bg-card shadow-none" aria-label={t("Next page")} title={t("Next page")} disabled={pagination.page === pagination.pageCount} onClick={() => goToPage(pagination.page + 1)}><ChevronRight className="size-4" /></Button>
               </div>
             </nav>
           </>

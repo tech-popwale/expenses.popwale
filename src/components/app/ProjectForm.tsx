@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { Money } from "./Money";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -26,6 +27,7 @@ function toLocalInput(iso: string) {
 }
 
 export function ProjectForm({ project }: { project?: Project }) {
+  const { t, language, locale, errorText } = useLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [f, setF] = useState({
@@ -75,20 +77,20 @@ export function ProjectForm({ project }: { project?: Project }) {
     },
     onSuccess: async (id) => {
       await queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success(project ? "Project updated" : "Project created");
+      toast.success(project ? t("Project updated") : t("Project created"));
       void navigate({ to: "/projects/$id", params: { id } });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save project"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("Could not save project")),
   });
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (mutation.isPending) return;
     const phone = phoneNumberSchema.safeParse(f.phone_number);
-    if (!phone.success) return void toast.error("Phone number must contain exactly 10 digits");
-    if (!f.project_type) return void toast.error("Choose a project type");
+    if (!phone.success) return void toast.error(t("Phone number must contain exactly 10 digits"));
+    if (!f.project_type) return void toast.error(t("Choose a project type"));
     const incomplete = rows.filter((r) => !isComplete(r) && (r.name || r.price !== "" || r.quantity !== ""));
-    if (incomplete.length) return void toast.error("Some expense entries are incomplete. Fill in Name, Price and QTY or remove them.");
+    if (incomplete.length) return void toast.error(t("Some expense entries are incomplete. Fill in Name, Price and QTY or remove them."));
     mutation.mutate();
   }
 
@@ -98,58 +100,58 @@ export function ProjectForm({ project }: { project?: Project }) {
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="space-y-6">
-        <Section title="Project Details">
+        <Section title={t("Project Details")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Project Name" id="project_name">
+            <Field label={t("Project Name")} id="project_name">
               <Input id="project_name" value={f.project_name} onChange={(e) => set("project_name")(e.target.value)} className="h-11" />
             </Field>
-            <Field label="Project Date & Time" id="project_timestamp" required>
+            <Field label={t("Project Date & Time")} id="project_timestamp" required>
               <ProjectDatePicker value={f.project_timestamp} onChange={set("project_timestamp")} />
             </Field>
-            <Field label="Client Name" id="client_name" required>
+            <Field label={t("Client Name")} id="client_name" required>
               <Input id="client_name" required value={f.client_name} onChange={(e) => set("client_name")(e.target.value)} className="h-11" />
             </Field>
-            <Field label="Phone Number" id="phone_number" required>
-              <Input id="phone_number" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} pattern="[0-9]{10}" title="Enter exactly 10 digits" required value={f.phone_number} onChange={(e) => set("phone_number")(normalizePhoneNumber(e.target.value))} className="h-11" />
+            <Field label={t("Phone Number")} id="phone_number" required>
+              <Input id="phone_number" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} pattern="[0-9]{10}" title={t("Enter exactly 10 digits")} required value={f.phone_number} onChange={(e) => set("phone_number")(normalizePhoneNumber(e.target.value))} className="h-11" />
             </Field>
-            <Field label="Address" id="address" className="sm:col-span-2">
+            <Field label={t("Address")} id="address" className="sm:col-span-2">
               <Textarea id="address" rows={2} value={f.address} onChange={(e) => set("address")(e.target.value)} />
             </Field>
-            <Field label="City" id="city">
+            <Field label={t("City")} id="city">
               <Textarea id="city" rows={1} value={f.city} onChange={(e) => set("city")(e.target.value)} className="min-h-11" />
             </Field>
-            <Field label="Source" id="source">
+            <Field label={t("Source")} id="source">
               <Textarea id="source" rows={1} value={f.source} onChange={(e) => set("source")(e.target.value)} className="min-h-11" />
             </Field>
-            <Field label="Project Amount (₹)" id="project_amount" required>
+            <Field label={t("Project Amount (₹)")} id="project_amount" required>
               <Input id="project_amount" type="number" inputMode="decimal" min={0} step="0.01" required value={f.project_amount} onChange={(e) => set("project_amount")(e.target.value)} className="h-11" />
             </Field>
-            <Field label="Total SQFT" id="total_sqft">
+            <Field label={t("Total SQFT")} id="total_sqft">
               <Input id="total_sqft" type="number" inputMode="decimal" min={0} step="0.01" value={f.total_sqft} onChange={(e) => set("total_sqft")(e.target.value)} className="h-11" />
             </Field>
           </div>
 
           <div className="mt-6 space-y-6">
-            <Choice label="Interior" value={f.interior} onChange={(v) => setF((p) => ({ ...p, interior: v, interior_name: v === "no" ? "" : p.interior_name }))}
-              options={[{ key: "yes", label: "Yes" }, { key: "no", label: "No" }]} />
+            <Choice label={t("Interior")} value={f.interior} onChange={(v) => setF((p) => ({ ...p, interior: v, interior_name: v === "no" ? "" : p.interior_name }))}
+              options={[{ key: "yes", label: t("Yes") }, { key: "no", label: t("No") }]} />
             {f.interior === "yes" && (
-              <Field label="Interior Name" id="interior_name" required>
+              <Field label={t("Interior Name")} id="interior_name" required>
                 <Textarea id="interior_name" required rows={2} value={f.interior_name} onChange={(e) => set("interior_name")(e.target.value)} />
               </Field>
             )}
-            <Choice label="Project Type" required value={f.project_type} onChange={(v) => setF((p) => ({ ...p, project_type: v, other_project_type: v === "other" ? p.other_project_type : "" }))}
+            <Choice label={t("Project Type")} required value={f.project_type} onChange={(v) => setF((p) => ({ ...p, project_type: v, other_project_type: v === "other" ? p.other_project_type : "" }))}
               options={PROJECT_TYPES.map((t) => ({ key: t.key, label: t.label }))} />
             {f.project_type === "other" && (
-              <Field label="Other Project Type" id="other_project_type" required>
+              <Field label={t("Other Project Type")} id="other_project_type" required>
                 <Textarea id="other_project_type" required rows={2} value={f.other_project_type} onChange={(e) => set("other_project_type")(e.target.value)} />
               </Field>
             )}
-            <Choice label="GST Status" value={f.gst_status} onChange={set("gst_status")}
-              options={[{ key: "with_gst", label: "With GST" }, { key: "without_gst", label: "Without GST" }]} />
+            <Choice label={t("GST Status")} value={f.gst_status} onChange={set("gst_status")}
+              options={[{ key: "with_gst", label: t("With GST") }, { key: "without_gst", label: t("Without GST") }]} />
           </div>
         </Section>
 
-        <Section title="Expenses">
+        <Section title={t("Expenses")}>
           <div className="space-y-6">
             {CATEGORIES.map((c) => {
               const list = rows.filter((r) => r.expense_category === c.key);
@@ -160,7 +162,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                     <p className="min-w-0 leading-tight"><span className="block truncate">{c.label}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
                     <Button type="button" variant="outline" className="h-11 w-24 shrink-0 bg-card px-3 shadow-none sm:w-44" aria-label={`Add ${c.label}`}
                       onClick={() => setRows((rs) => [...rs, { key: nextKey(), expense_category: c.key, name: "", price: "", quantity: "" }])}>
-                      <Plus className="size-4" /><span>Add<span className="hidden sm:inline"> {c.label}</span></span>
+                      <Plus className="size-4" /><span>{t("Add")}<span className="hidden sm:inline"> {c.label}</span></span>
                     </Button>
                   </div>
                   {list.length > 0 && (
@@ -168,15 +170,15 @@ export function ProjectForm({ project }: { project?: Project }) {
                       {list.map((r, i) => (
                         <li key={r.key} className="grid grid-cols-2 gap-3 px-3.5 py-4 sm:grid-cols-[minmax(0,1fr)_120px_96px_110px_auto] sm:items-end sm:px-4">
                           <div className="col-span-2 space-y-1 sm:col-span-1">
-                            <Label htmlFor={`${r.key}-name`} className="text-xs font-light">Name</Label>
+                            <Label htmlFor={`${r.key}-name`} className="text-xs font-light">{t("Name")}</Label>
                             <Textarea id={`${r.key}-name`} rows={1} value={r.name} onChange={(e) => updateRow(r.key, { name: e.target.value })} className="min-h-10" aria-label={`${c.label} entry ${i + 1} name`} />
                           </div>
                           <div className="space-y-1">
-                            <Label htmlFor={`${r.key}-price`} className="text-xs font-light">Price (₹)</Label>
+                            <Label htmlFor={`${r.key}-price`} className="text-xs font-light">{t("Price (₹)")}</Label>
                             <Input id={`${r.key}-price`} type="number" inputMode="decimal" min={0} step="0.01" value={r.price ?? ""} onChange={(e) => updateRow(r.key, { price: e.target.value })} className="h-10" />
                           </div>
                           <div className="space-y-1">
-                            <Label htmlFor={`${r.key}-qty`} className="text-xs font-light">QTY</Label>
+                            <Label htmlFor={`${r.key}-qty`} className="text-xs font-light">{t("QTY")}</Label>
                             <Input id={`${r.key}-qty`} type="number" inputMode="decimal" min={0} step="0.01" value={r.quantity ?? ""} onChange={(e) => updateRow(r.key, { quantity: e.target.value })} className="h-10" />
                           </div>
                           <div className="flex h-10 items-center text-sm sm:justify-end"><Money value={entryTotal(r)} /></div>
@@ -199,9 +201,9 @@ export function ProjectForm({ project }: { project?: Project }) {
       <div className="space-y-4 lg:sticky lg:top-6">
         <FinancialSummary amount={f.project_amount} expenses={rows} />
         <div className="flex gap-2">
-          <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => window.history.back()}>Cancel</Button>
+          <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => window.history.back()}>{t("Cancel")}</Button>
           <Button type="submit" className="h-11 flex-1" disabled={mutation.isPending}>
-            {mutation.isPending ? "Saving…" : project ? "Save changes" : "Save project"}
+            {mutation.isPending ? t("Saving…") : project ? t("Save changes") : t("Save project")}
           </Button>
         </div>
       </div>

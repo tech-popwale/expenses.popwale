@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/auth")({
 type Mode = "signin" | "signup" | "forgot";
 
 function AuthPage() {
+  const { t, language, locale, errorText } = useLanguage();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
   const [fullName, setFullName] = useState("");
@@ -42,7 +44,7 @@ function AuthPage() {
       if (!data.user) return;
       const to = await signInDestination(data.user.id);
       if (active) void navigate({ to, replace: true });
-    }).catch(() => { if (active) toast.error("Could not check your access. Please try signing in again."); });
+    }).catch(() => { if (active) toast.error(t("Could not check your access. Please try signing in again.")); });
     return () => { active = false; };
   }, [navigate]);
 
@@ -51,7 +53,7 @@ function AuthPage() {
     try {
       await signInWithGoogle(window.location.origin);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Google sign-in could not start. Please try again.");
+      toast.error(err instanceof Error ? err.message : t("Google sign-in could not start. Please try again."));
     } finally {
       setGoogleBusy(false);
     }
@@ -65,7 +67,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (!data.user) throw new Error("Could not validate your account. Please try again.");
+        if (!data.user) throw new Error(t("Could not validate your account. Please try again."));
         const to = await signInDestination(data.user.id);
         void navigate({ to, replace: true });
       } else if (mode === "signup") {
@@ -79,22 +81,22 @@ function AuthPage() {
           const to = await signInDestination(data.user.id);
           void navigate({ to, replace: true });
         }
-        else setNotice("Check your email and click the confirmation link to finish signing up.");
+        else setNotice(t("Check your email and click the confirmation link to finish signing up."));
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw error;
-        setNotice("If an account exists for that email, a reset link is on its way.");
+        setNotice(t("If an account exists for that email, a reset link is on its way."));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setBusy(false);
     }
   }
 
-  const title = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password";
+  const title = mode === "signin" ? t("Sign in") : mode === "signup" ? t("Create account") : t("Reset password");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -103,8 +105,8 @@ function AuthPage() {
           <img src={logo.url} alt="Popwale" width={1160} height={509} className="mx-auto mb-7 h-auto w-40 object-contain" />
           <h1 className="text-xl">{title}</h1>
           <p className="mt-1 text-sm font-light text-muted-foreground">
-            {mode === "signin" && "Welcome back. Enter your details to continue."}
-            {mode === "forgot" && "We'll email you a link to set a new password."}
+            {mode === "signin" && t("Welcome back. Enter your details to continue.")}
+            {mode === "forgot" && t("We'll email you a link to set a new password.")}
           </p>
           {notice ? (
             <p className="mt-6 rounded-3xl bg-accent px-5 py-4 text-sm">{notice}</p>
@@ -112,37 +114,37 @@ function AuthPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <Input id="full-name" aria-label="Full name" placeholder="Full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-11 text-center placeholder:text-muted-foreground/70" />
+                  <Input id="full-name" aria-label={t("Full name")} placeholder={t("Full name")} required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-11 text-center placeholder:text-muted-foreground/70" />
                 </div>
               )}
               <div className="space-y-1.5">
-                <Input id="email" aria-label="Email" placeholder="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-11 text-center placeholder:text-muted-foreground/70" />
+                <Input id="email" aria-label={t("Email")} placeholder={t("Email")} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-11 text-center placeholder:text-muted-foreground/70" />
               </div>
               {mode !== "forgot" && (
                 <div className="space-y-1.5">
-                  <Input id="password" aria-label="Password" placeholder="Password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="h-11 text-center placeholder:text-muted-foreground/70" />
-                  {mode === "signin" && <Button type="button" variant="link" size="sm" onClick={() => setMode("forgot")} className="h-auto py-1 text-xs font-light">Forgot password?</Button>}
+                  <Input id="password" aria-label={t("Password")} placeholder={t("Password")} type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} className="h-11 text-center placeholder:text-muted-foreground/70" />
+                  {mode === "signin" && <Button type="button" variant="link" size="sm" onClick={() => setMode("forgot")} className="h-auto py-1 text-xs font-light">{t("Forgot password?")}</Button>}
                 </div>
               )}
               <Button type="submit" disabled={busy || googleBusy} className="h-11 w-full cursor-pointer shadow-none">
-                {busy ? "Please wait…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+                {busy ? t("Please wait…") : mode === "signin" ? t("Sign in") : mode === "signup" ? t("Create account") : t("Send reset link")}
               </Button>
             </form>
           )}
           {mode !== "forgot" && (
             <div className="mt-5">
-              <div className="mb-5 flex items-center gap-3 text-xs font-light text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+              <div className="mb-5 flex items-center gap-3 text-xs font-light text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
               <Button type="button" variant="outline" onClick={googleSignIn} disabled={busy || googleBusy} className="google-sign-in h-11 w-full gap-2.5 px-3 shadow-none [&_svg]:size-[18px]">
-                <GoogleMark />{googleBusy ? "Connecting…" : "Sign in with Google"}
+                <GoogleMark />{googleBusy ? t("Connecting…") : t("Sign in with Google")}
               </Button>
             </div>
           )}
         </div>
         <p className="mt-6 text-center text-sm font-light">
           {mode === "signin" ? (
-            <>No account? <Button variant="link" className="h-auto cursor-pointer p-0" onClick={() => { setMode("signup"); setNotice(null); }}>Create one</Button></>
+            <>{t("No account?")} <Button variant="link" className="h-auto cursor-pointer p-0" onClick={() => { setMode("signup"); setNotice(null); }}>{t("Create one")}</Button></>
           ) : (
-            <>Already have an account? <Button variant="link" className="h-auto cursor-pointer p-0" onClick={() => { setMode("signin"); setNotice(null); }}>Sign in</Button></>
+            <>{t("Already have an account?")} <Button variant="link" className="h-auto cursor-pointer p-0" onClick={() => { setMode("signin"); setNotice(null); }}>{t("Sign in")}</Button></>
           )}
         </p>
       </div>

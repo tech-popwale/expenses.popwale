@@ -13,3 +13,7 @@
 - [x] Two-role approval enforcement and pending verification page
 - [x] Superadmin Users & Roles management and access-rule tests
 - [x] Bootstrap chosen superadmin — verified and assigned tech.popwale@gmail.com
+
+- [ ] English/Gujarati translations for all pages, forms, charts, and feedback
+- [ ] Persistent language switch and Gujarati-only Poppins typography
+- [ ] Bilingual mobile/desktop checks and regression tests

@@ -1,3 +1,4 @@
+import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -10,19 +11,20 @@ export const Route = createFileRoute("/_authenticated/_approved/projects/$id_/ed
     const p = await context.queryClient.ensureQueryData(projectQuery(params.id));
     if (!p) throw notFound();
   },
-  notFoundComponent: () => <p className="py-10 text-center font-light">Project not found. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
-  errorComponent: () => <p className="py-10 text-center font-light">Could not load this project. <Link to="/dashboard" className="text-primary">Back to dashboard</Link></p>,
+  notFoundComponent: () => <p className="py-10 text-center font-light"><Text>Project not found.</Text> <Link to="/dashboard" className="text-primary"><Text>Back to dashboard</Text></Link></p>,
+  errorComponent: () => <p className="py-10 text-center font-light"><Text>Could not load this project.</Text> <Link to="/dashboard" className="text-primary"><Text>Back to dashboard</Text></Link></p>,
   component: Edit,
 });
 
 function Edit() {
+  const { t, language, locale, errorText } = useLanguage();
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(projectQuery(id));
   if (!data) return null;
   return (
     <div className="space-y-6">
-      <Link to="/projects/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> Back to project</Link>
-      <h1 className="text-2xl sm:text-3xl">Edit Project</h1>
+      <Link to="/projects/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Back to project")}</Link>
+      <h1 className="text-2xl sm:text-3xl">{t("Edit Project")}</h1>
       <ProjectForm key={id} project={data} />
     </div>
   );

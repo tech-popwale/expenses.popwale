@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
@@ -6,6 +7,7 @@ import { CATEGORIES, type summarize } from "@/lib/calc";
 import { Money } from "./Money";
 
 export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof summarize> }) {
+  const { t, language, locale, errorText } = useLanguage();
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const slices: { name: string; value: number; fill: string }[] = CATEGORIES.map((category, index) => ({
@@ -13,19 +15,19 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
     value: summary.byCategory[category.key] ?? 0,
     fill: `var(--chart-${index + 1})`,
   })).filter((slice) => slice.value > 0);
-  if (summary.netProfit > 0) slices.push({ name: "Net Profit", value: summary.netProfit, fill: "var(--chart-profit)" });
+  if (summary.netProfit > 0) slices.push({ name: t("Net Profit"), value: summary.netProfit, fill: "var(--chart-profit)" });
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const activeName = hovered ?? selected;
   const activeSlice = slices.find((slice) => slice.name === activeName);
-  const config = { value: { label: "Amount" } } satisfies ChartConfig;
+  const config = { value: { label: t("Amount") } } satisfies ChartConfig;
 
   return (
     <div className="mt-6 border-t border-border pt-6">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-base">Financial Breakdown</h3>
-        <span className="text-xs font-light text-muted-foreground">INR</span>
+        <h3 className="text-base">{t("Financial Breakdown")}</h3>
+        <span className="text-xs font-light text-muted-foreground">{t("INR")}</span>
       </div>
-      {total === 0 ? <p className="mt-4 text-sm font-light text-muted-foreground">No amounts recorded</p> : (
+      {total === 0 ? <p className="mt-4 text-sm font-light text-muted-foreground">{t("No amounts recorded")}</p> : (
         <>
           <div className="relative mx-auto my-6 size-60 max-w-full">
             <ChartContainer config={config} className="aspect-square h-full w-full" role="img" aria-label={`Financial breakdown: ${slices.map((slice) => `${slice.name} ${(slice.value / total * 100).toFixed(1)}%`).join(", ")}`}>
@@ -56,7 +58,7 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
               <span className={`text-2xl tabular-nums ${!activeSlice && summary.netProfit < 0 ? "text-destructive" : "text-foreground"}`}>
                 {activeSlice ? `${(activeSlice.value / total * 100).toFixed(1)}%` : summary.margin === null ? "—" : `${summary.margin.toFixed(1)}%`}
               </span>
-              <span className="mt-1 max-w-full break-words text-xs font-light text-muted-foreground">{activeSlice?.name ?? "Profit margin"}</span>
+              <span className="mt-1 max-w-full break-words text-xs font-light text-muted-foreground">{activeSlice?.name ?? t("Profit margin")}</span>
             </div>
           </div>
           <ul className="space-y-1 text-sm">
