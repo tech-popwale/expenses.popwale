@@ -12,4 +12,4 @@
 
 - [ ] Two-role approval enforcement and pending verification page
 - [ ] Superadmin Users & Roles management and access-rule tests
-- [ ] Bootstrap chosen superadmin — waiting for account email
+- [ ] Bootstrap chosen superadmin — verify and assign tech.popwale@gmail.com
