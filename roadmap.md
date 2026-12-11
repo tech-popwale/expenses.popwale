@@ -7,3 +7,5 @@
 - [x] Auto-close calendar and prevent number changes on scroll
 - [x] Ten-digit phone validation, clear radio fill and white expense headers
 - [x] Dashboard View buttons and financial breakdown chart on project details
+- [x] Company logo, centered auth page, Google sign-in button and branded setup guide
+- [ ] Live Google sign-in verification — blocked until the owner configures Google credentials and enables the Google provider in external Supabase

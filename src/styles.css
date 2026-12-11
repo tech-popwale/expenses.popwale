@@ -117,6 +117,9 @@
   --border: oklch(0.88 0 0);
   --input: oklch(0.86 0 0);
   --ring: oklch(0.5916 0.0669 192.6);
+  --google-background: #FFFFFF;
+  --google-border: #747775;
+  --google-foreground: #1F1F1F;
   --chart-1: oklch(0.76 0.065 192.6);
   --chart-2: oklch(0.84 0.055 165);
   --chart-3: oklch(0.78 0.055 235);
@@ -204,4 +207,18 @@
   font-weight: 700;
   margin-right: 0.12em;
   letter-spacing: 0;
+}
+
+.google-sign-in {
+  background-color: var(--google-background);
+  border-color: var(--google-border);
+  color: var(--google-foreground);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+.google-sign-in:hover {
+  background-color: var(--google-background);
+  color: var(--google-foreground);
+  border-color: var(--foreground);
 }

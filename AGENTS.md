@@ -41,3 +41,4 @@ use the editor.
 - Numeric Input controls cancel native wheel stepping while focused. Why: scrolling must not change project or expense amounts.
 - Financial breakdown charts use Shadcn ChartContainer with Recharts, the shared calculator totals, and appear only on saved project details. Why: accessible interactive charts stay consistent with the design system and summary amounts without crowding data entry.
 - Dashboard pagination uses a shared page helper after filtering and sorting, with the page stored in URL search. Why: mobile and desktop show identical results while summary totals remain account-wide.
+- Google sign-in uses Supabase OAuth and returns to the public auth page before validated-session navigation. Why: the external Supabase project owns accounts and protected pages cannot receive OAuth callbacks safely.

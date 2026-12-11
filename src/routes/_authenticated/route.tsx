@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LayoutGrid, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/popwale-logo.webp.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -31,9 +32,12 @@ function Layout() {
     <div className="min-h-screen bg-background">
       <header className="px-3 pt-3 sm:px-6 sm:pt-4">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-2">
-          <Link to="/dashboard" aria-label="Dashboard" className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <LayoutGrid className="size-4" />
-          </Link>
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/dashboard" aria-label="Popwale dashboard" className="ml-3 inline-flex shrink-0 items-center">
+              <img src={logo.url} alt="Popwale" width={1160} height={509} className="h-10 w-auto object-contain sm:h-11" />
+            </Link>
+            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/dashboard" aria-label="Dashboard"><LayoutGrid className="size-4" /></Link></Button>
+          </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="hidden max-w-48 truncate text-sm font-light text-muted-foreground sm:inline">{name}</span>
             <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
