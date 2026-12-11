@@ -1,9 +1,11 @@
 import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Pencil, Phone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Money } from "@/components/app/Money";
+import { useFullscreenLoader } from "@/components/app/FullscreenLoader";
+import { NavButton } from "@/components/app/NavButton";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { FinancialSummary } from "@/components/app/FinancialSummary";
@@ -22,7 +24,8 @@ export const Route = createFileRoute("/_authenticated/_approved/projects/$id")({
 });
 
 function View() {
-  const { t, language, locale, errorText } = useLanguage();
+  const { t, locale } = useLanguage();
+  const { triggerForRoute } = useFullscreenLoader();
   const { id } = Route.useParams();
   const { data: p } = useSuspenseQuery(projectQuery(id));
   const navigate = useNavigate();
@@ -33,14 +36,16 @@ function View() {
       qc.removeQueries({ queryKey: ["projects", id] });
       await qc.invalidateQueries({ queryKey: ["projects"] });
       toast.success(t("Project deleted"));
+      triggerForRoute("/dashboard");
       void navigate({ to: "/dashboard" });
     },
     onError: () => toast.error(t("Could not delete project")),
   });
   if (!p) return null;
-  const type = p.project_type === "other" ? p.other_project_type : PROJECT_TYPES.find((t) => t.key === p.project_type)?.label;
+  const typeLabel = PROJECT_TYPES.find((pt) => pt.key === p.project_type)?.label;
+  const type = p.project_type === "other" ? p.other_project_type : typeLabel ? t(typeLabel) : undefined;
   const details: [string, string | null | undefined][] = [
-    [t("Date"), new Date(p.project_timestamp).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })],
+    [t("Date"), new Date(p.project_timestamp).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })],
     [t("Client Name"), p.client_name],
     [t("Phone Number"), p.phone_number],
     [t("Address"), p.address],
@@ -55,17 +60,19 @@ function View() {
 
   return (
     <div className="space-y-6">
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Dashboard")}</Link>
+      <Link to="/dashboard" onClick={() => triggerForRoute("/dashboard")} className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Dashboard")}</Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="break-words text-2xl sm:text-3xl">{projectLabel(p)}</h1>
           <p className="mt-1 text-sm font-light text-muted-foreground">{t("Project amount")} <Money value={Number(p.project_amount)} /></p>
         </div>
         <div className="flex gap-2">
-          <Button asChild className="h-11 flex-1 sm:flex-none"><Link to="/projects/$id/edit" params={{ id }}><Pencil className="size-4" /> {t("Edit Project")}</Link></Button>
+          <NavButton to="/projects/$id/edit" params={{ id }} icon={<Pencil className="size-4" />} className="h-11 flex-1 sm:flex-none">{t("Edit Project")}</NavButton>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" className="h-11" aria-label={t("Delete project")}><Trash2 className="size-4" /></Button>
+              <Button variant="outline" className="h-11" disabled={del.isPending} aria-label={t("Delete project")}>
+                {del.isPending ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -73,8 +80,11 @@ function View() {
                 <AlertDialogDescription>{t("This removes the project and all of its expenses. It cannot be undone.")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => del.mutate()}>{t("Delete")}</AlertDialogAction>
+                <AlertDialogCancel disabled={del.isPending}>{t("Cancel")}</AlertDialogCancel>
+                <AlertDialogAction disabled={del.isPending} onClick={(e) => { e.preventDefault(); if (!del.isPending) del.mutate(); }}>
+                  {del.isPending && <Loader2 className="size-4 animate-spin" />}
+                  {del.isPending ? t("Saving…") : t("Delete")}
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -89,7 +99,19 @@ function View() {
               {details.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="min-w-0">
                   <dt className="text-xs font-light uppercase tracking-wide text-muted-foreground">{k}</dt>
-                  <dd className="mt-0.5 whitespace-pre-wrap break-words">{v}</dd>
+                  <dd className="mt-0.5 whitespace-pre-wrap break-words">
+                    {k === t("Phone Number") ? (
+                      <a
+                        href={`tel:${v}`}
+                        className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+                      >
+                        <Phone className="size-3.5 shrink-0" />
+                        <span>{v}</span>
+                      </a>
+                    ) : (
+                      v
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -103,7 +125,7 @@ function View() {
                 return (
                   <div key={c.key} className="rounded-3xl border border-border p-1.5">
                     <div className="flex items-center justify-between gap-3 rounded-full bg-card px-5 py-2.5">
-                      <span>{c.label}</span><span><Money value={total} /></span>
+                      <span>{t(c.label)}</span><span><Money value={total} /></span>
                     </div>
                     {list.length === 0 ? (
                       <p className="px-5 py-3 text-sm font-light text-muted-foreground">{t("No entries")}</p>

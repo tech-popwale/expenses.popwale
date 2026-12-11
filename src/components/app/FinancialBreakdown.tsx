@@ -11,7 +11,7 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const slices: { name: string; value: number; fill: string }[] = CATEGORIES.map((category, index) => ({
-    name: category.label,
+    name: t(category.label),
     value: summary.byCategory[category.key] ?? 0,
     fill: `var(--chart-${index + 1})`,
   })).filter((slice) => slice.value > 0);
@@ -30,7 +30,7 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
       {total === 0 ? <p className="mt-4 text-sm font-light text-muted-foreground">{t("No amounts recorded")}</p> : (
         <>
           <div className="relative mx-auto my-6 size-60 max-w-full">
-            <ChartContainer config={config} className="aspect-square h-full w-full" role="img" aria-label={`Financial breakdown: ${slices.map((slice) => `${slice.name} ${(slice.value / total * 100).toFixed(1)}%`).join(", ")}`}>
+            <ChartContainer config={config} className="aspect-square h-full w-full" role="img" aria-label={`${t("Financial breakdown")}: ${slices.map((slice) => `${slice.name} ${(slice.value / total * 100).toFixed(1)}%`).join(", ")}`}>
               <PieChart accessibilityLayer>
                 <ChartTooltip
                   cursor={false}
@@ -64,7 +64,7 @@ export function FinancialBreakdown({ summary }: { summary: ReturnType<typeof sum
           <ul className="space-y-1 text-sm">
             {slices.map((slice) => (
               <li key={slice.name}>
-                <Button type="button" variant="ghost" aria-label={`${slice.name}: ${(slice.value / total * 100).toFixed(1)}%, select chart segment`} aria-pressed={selected === slice.name} onClick={() => setSelected(selected === slice.name ? null : slice.name)} className={`h-auto min-h-12 w-full justify-between gap-3 whitespace-normal px-2 py-2 text-sm ${selected === slice.name ? "bg-accent" : ""}`}>
+                <Button type="button" variant="ghost" aria-label={`${slice.name}: ${(slice.value / total * 100).toFixed(1)}%, ${t("select chart segment")}`} aria-pressed={selected === slice.name} onClick={() => setSelected(selected === slice.name ? null : slice.name)} className={`h-auto min-h-12 w-full justify-between gap-3 whitespace-normal px-2 py-2 text-sm ${selected === slice.name ? "bg-accent" : ""}`}>
                   <span className="flex min-w-0 items-center gap-2.5 text-left font-light">
                     <svg className="size-2.5 shrink-0" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill={slice.fill} /></svg>
                     <span className="break-words">{slice.name}</span>

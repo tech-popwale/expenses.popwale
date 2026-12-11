@@ -14,7 +14,7 @@ export function FinancialSummary({ amount, expenses, showChart = false }: { amou
         <Row label={t("Total Project Amount")} value={<Money value={s.projectAmount} />} />
         <div className="my-3 border-t border-border" />
         {CATEGORIES.map((c) => (
-          <Row key={c.key} label={c.label} value={<Money value={s.byCategory[c.key] ?? 0} />} light />
+          <Row key={c.key} label={t(c.label)} value={<Money value={s.byCategory[c.key] ?? 0} />} light />
         ))}
         <div className="my-3 border-t border-border" />
         <Row label={t("Total Expenses")} value={<Money value={s.totalExpenses} />} />

@@ -2,6 +2,7 @@ import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { useFullscreenLoader } from "@/components/app/FullscreenLoader";
 import { ProjectForm } from "@/components/app/ProjectForm";
 import { projectQuery } from "@/lib/projects";
 
@@ -17,13 +18,14 @@ export const Route = createFileRoute("/_authenticated/_approved/projects/$id_/ed
 });
 
 function Edit() {
-  const { t, language, locale, errorText } = useLanguage();
+  const { t } = useLanguage();
+  const { triggerForRoute } = useFullscreenLoader();
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(projectQuery(id));
   if (!data) return null;
   return (
     <div className="space-y-6">
-      <Link to="/projects/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Back to project")}</Link>
+      <Link to="/dashboard" onClick={() => triggerForRoute("/dashboard")} className="inline-flex items-center gap-1 text-sm font-light text-muted-foreground"><ArrowLeft className="size-4" /> {t("Back to dashboard")}</Link>
       <h1 className="text-2xl sm:text-3xl">{t("Edit Project")}</h1>
       <ProjectForm key={id} project={data} />
     </div>

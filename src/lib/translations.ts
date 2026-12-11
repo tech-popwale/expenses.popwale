@@ -62,6 +62,16 @@ export const gujarati: Record<string, string> = {
   "This role changed. Refresh the list and try again": "આ ભૂમિકા બદલાઈ ગઈ છે. યાદી ફરી લાવીને પ્રયાસ કરો", "The last superadmin cannot be removed": "છેલ્લા સુપર એડમિનને દૂર કરી શકાય નહીં", "Invalid role": "ભૂમિકા યોગ્ય નથી",
   "Invalid login credentials": "ઈમેલ અથવા પાસવર્ડ ખોટો છે", "Email not confirmed": "હજુ ઈમેલની ખાતરી થઈ નથી", "User already registered": "આ ઈમેલથી ખાતું પહેલેથી છે", "Failed to fetch": "ઇન્ટરનેટ જોડાણ તપાસીને ફરી પ્રયાસ કરો", "Network request failed": "ઇન્ટરનેટ જોડાણ તપાસીને ફરી પ્રયાસ કરો",
   "Please try again.": "ફરી પ્રયાસ કરો.", "Unable to complete this action. Please try again.": "આ કામ થઈ શક્યું નથી. ફરી પ્રયાસ કરો.",
+  "Tap to unlock": "જોવા માટે ટૅપ કરો", "Enter password": "પાસવર્ડ નાખો", "Enter PIN to view totals": "કુલ હિસાબ જોવા માટે પાસવર્ડ નાખો",
+  "Unlock": "ખોલો", "Hide": "છુપાવો", "Verifying…": "તપાસ થઈ રહી છે…", "Wrong password": "ખોટો પાસવર્ડ",
+  "Unable to verify password. Please try again.": "પાસવર્ડ તપાસી શકાયો નથી. ફરી પ્રયાસ કરો.",
+  "Project Value": "પ્રોજેક્ટની રકમ", "Project Date": "પ્રોજેક્ટની તારીખ", "Call Now": "કૉલ કરો",
+  "In Process": "ચાલુ", "Completed": "પૂર્ણ થયેલ",
+  "Mark as Completed": "પૂર્ણ થયેલ કરો", "Move to In Process": "ચાલુમાં ખસેડો",
+  "Marked as completed": "પ્રોજેક્ટ પૂર્ણ થયેલ તરીકે નોંધાયો", "Moved to in process": "પ્રોજેક્ટ ચાલુ સ્થિતિમાં ખસેડાયો",
+  "No completed projects yet.": "હજુ કોઈ પૂર્ણ થયેલ પ્રોજેક્ટ નથી.", "No in-process projects.": "હાલમાં કોઈ ચાલુ પ્રોજેક્ટ નથી.",
+  "Enter PIN to view completed projects": "પૂર્ણ થયેલ પ્રોજેક્ટ જોવા માટે પાસવર્ડ નાખો",
+  "Download PDF": "PDF ડાઉનલોડ", "PDF download coming soon": "PDF ડાઉનલોડ ટૂંક સમયમાં ઉપલબ્ધ થશે",
 };
 
 export type Language = "en" | "gu";

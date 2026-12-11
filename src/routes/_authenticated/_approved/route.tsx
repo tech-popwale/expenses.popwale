@@ -1,7 +1,5 @@
-import { useLanguage, Text } from "@/lib/language";
-import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Text } from "@/lib/language";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AccessError } from "@/components/app/AccessError";
 import { accessQuery } from "@/lib/access";
 
@@ -21,12 +19,5 @@ export const Route = createFileRoute("/_authenticated/_approved")({
 });
 
 function ApprovedLayout() {
-  const { t, language, locale, errorText } = useLanguage();
-  const { role } = Route.useRouteContext();
-  return <>
-    {role === "superadmin" && <nav aria-label={t("Administration")} className="mb-6 flex justify-end">
-      <Button asChild variant="outline" className="h-11 bg-card shadow-none"><Link to="/users"><ShieldCheck className="size-4" />{t("Users & Roles")}</Link></Button>
-    </nav>}
-    <Outlet />
-  </>;
+  return <Outlet />;
 }

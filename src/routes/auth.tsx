@@ -1,11 +1,13 @@
 import { useLanguage } from "@/lib/language";
+import { LanguageSwitcher } from "@/components/app/LanguageSwitcher";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import logo from "@/assets/popwale-logo.webp.asset.json";
+import { Logo } from "@/components/app/Logo";
 import { GoogleMark } from "@/components/app/GoogleMark";
 import { signInWithGoogle } from "@/lib/google-sign-in";
 import { signInDestination } from "@/lib/access";
@@ -39,21 +41,45 @@ function AuthPage() {
 
   useEffect(() => {
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const oauthError = params.get("error_description") ?? hashParams.get("error_description");
+    if (oauthError) {
+      toast.error(errorText(oauthError));
+    }
+
     // OAuth returns to this public page; navigate only after Auth validates the session.
-    void supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      const to = await signInDestination(data.user.id);
-      if (active) void navigate({ to, replace: true });
-    }).catch(() => { if (active) toast.error(t("Could not check your access. Please try signing in again.")); });
-    return () => { active = false; };
-  }, [navigate]);
+    const checkSession = () => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      void supabase.auth.getUser().then(async ({ data }) => {
+        if (!data.user) return;
+        const to = await signInDestination(data.user.id);
+        if (active) void navigate({ to, replace: true });
+      }).catch(() => { if (active) toast.error(t("Could not check your access. Please try signing in again.")); });
+    };
+    checkSession();
+    const { data: authSub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        void signInDestination(session.user.id)
+          .then((to) => { if (active) void navigate({ to, replace: true }); })
+          .catch(() => { if (active) toast.error(t("Could not check your access. Please try signing in again.")); });
+      }
+    });
+    window.addEventListener("online", checkSession);
+    return () => {
+      active = false;
+      authSub.subscription.unsubscribe();
+      window.removeEventListener("online", checkSession);
+    };
+  }, [navigate, t, errorText]);
 
   async function googleSignIn() {
+    if (busy || googleBusy) return;
     setGoogleBusy(true);
     try {
       await signInWithGoogle(window.location.origin);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("Google sign-in could not start. Please try again."));
+      toast.error(err instanceof Error ? errorText(err.message) : t("Google sign-in could not start. Please try again."));
     } finally {
       setGoogleBusy(false);
     }
@@ -61,6 +87,7 @@ function AuthPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy || googleBusy) return;
     setBusy(true);
     setNotice(null);
     try {
@@ -90,7 +117,7 @@ function AuthPage() {
         setNotice(t("If an account exists for that email, a reset link is on its way."));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("Something went wrong"));
+      toast.error(err instanceof Error ? errorText(err.message) : t("Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -99,13 +126,18 @@ function AuthPage() {
   const title = mode === "signin" ? t("Sign in") : mode === "signup" ? t("Create account") : t("Reset password");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="px-3 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto flex max-w-6xl justify-end">
+          <LanguageSwitcher />
+        </div>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm text-center">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-          <img src={logo.url} alt="Popwale" width={1160} height={509} className="mx-auto mb-7 h-auto w-40 object-contain" />
+        <div className="rounded-3xl border border-border bg-white p-6 text-foreground sm:p-8">
+          <Logo wrapperClassName="mx-auto mb-7" className="h-auto w-40 object-contain" />
           <h1 className="text-xl">{title}</h1>
           <p className="mt-1 text-sm font-light text-muted-foreground">
-            {mode === "signin" && t("Welcome back. Enter your details to continue.")}
             {mode === "forgot" && t("We'll email you a link to set a new password.")}
           </p>
           {notice ? (
@@ -127,6 +159,7 @@ function AuthPage() {
                 </div>
               )}
               <Button type="submit" disabled={busy || googleBusy} className="h-11 w-full cursor-pointer shadow-none">
+                {busy && <Loader2 className="size-4 animate-spin" />}
                 {busy ? t("Please wait…") : mode === "signin" ? t("Sign in") : mode === "signup" ? t("Create account") : t("Send reset link")}
               </Button>
             </form>
@@ -135,7 +168,7 @@ function AuthPage() {
             <div className="mt-5">
               <div className="mb-5 flex items-center gap-3 text-xs font-light text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
               <Button type="button" variant="outline" onClick={googleSignIn} disabled={busy || googleBusy} className="google-sign-in h-11 w-full gap-2.5 px-3 shadow-none [&_svg]:size-[18px]">
-                <GoogleMark />{googleBusy ? t("Connecting…") : t("Sign in with Google")}
+                {googleBusy ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark />}{googleBusy ? t("Connecting…") : t("Sign in with Google")}
               </Button>
             </div>
           )}
@@ -148,6 +181,7 @@ function AuthPage() {
           )}
         </p>
       </div>
+      </main>
     </div>
   );
 }

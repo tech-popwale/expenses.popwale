@@ -1,9 +1,10 @@
 import { useLanguage } from "@/lib/language";
+import { useFullscreenLoader } from "@/components/app/FullscreenLoader";
 import { Money } from "./Money";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,8 @@ function toLocalInput(iso: string) {
 }
 
 export function ProjectForm({ project }: { project?: Project }) {
-  const { t, language, locale, errorText } = useLanguage();
+  const { t, errorText } = useLanguage();
+  const { triggerForRoute } = useFullscreenLoader();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [f, setF] = useState({
@@ -52,6 +54,7 @@ export function ProjectForm({ project }: { project?: Project }) {
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   const mutation = useMutation({
+    mutationKey: ["save-project"],
     mutationFn: async () => {
       const opt = (v: string) => (v.trim() ? v.trim() : null);
       return saveProject(
@@ -75,12 +78,13 @@ export function ProjectForm({ project }: { project?: Project }) {
         rows.filter(isComplete),
       );
     },
-    onSuccess: async (id) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success(project ? t("Project updated") : t("Project created"));
-      void navigate({ to: "/projects/$id", params: { id } });
+      triggerForRoute("/dashboard");
+      void navigate({ to: "/dashboard" });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("Could not save project")),
+    onError: (e) => toast.error(e instanceof Error ? errorText(e.message) : t("Could not save project")),
   });
 
   function submit(e: FormEvent) {
@@ -98,7 +102,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+    <form id="project-form" onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="space-y-6">
         <Section title={t("Project Details")}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -140,7 +144,7 @@ export function ProjectForm({ project }: { project?: Project }) {
               </Field>
             )}
             <Choice label={t("Project Type")} required value={f.project_type} onChange={(v) => setF((p) => ({ ...p, project_type: v, other_project_type: v === "other" ? p.other_project_type : "" }))}
-              options={PROJECT_TYPES.map((t) => ({ key: t.key, label: t.label }))} />
+              options={PROJECT_TYPES.map((pt) => ({ key: pt.key, label: t(pt.label) }))} />
             {f.project_type === "other" && (
               <Field label={t("Other Project Type")} id="other_project_type" required>
                 <Textarea id="other_project_type" required rows={2} value={f.other_project_type} onChange={(e) => set("other_project_type")(e.target.value)} />
@@ -159,10 +163,10 @@ export function ProjectForm({ project }: { project?: Project }) {
               return (
                 <div key={c.key} className="rounded-3xl border border-border p-1.5">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full bg-card py-1.5 pl-5 pr-1.5">
-                    <p className="min-w-0 leading-tight"><span className="block truncate">{c.label}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
-                    <Button type="button" variant="outline" className="h-11 w-24 shrink-0 bg-card px-3 shadow-none sm:w-44" aria-label={`Add ${c.label}`}
+                    <p className="min-w-0 leading-tight"><span className="block truncate">{t(c.label)}</span><span className="block text-sm text-muted-foreground"><Money value={total} /></span></p>
+                    <Button type="button" variant="outline" className="h-11 w-24 shrink-0 bg-card px-3 shadow-none sm:w-44" aria-label={t("Add {category}", { category: t(c.label) })}
                       onClick={() => setRows((rs) => [...rs, { key: nextKey(), expense_category: c.key, name: "", price: "", quantity: "" }])}>
-                      <Plus className="size-4" /><span>{t("Add")}<span className="hidden sm:inline"> {c.label}</span></span>
+                      <Plus className="size-4" /><span>{t("Add")}<span className="hidden sm:inline"> {t(c.label)}</span></span>
                     </Button>
                   </div>
                   {list.length > 0 && (
@@ -171,7 +175,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                         <li key={r.key} className="grid grid-cols-2 gap-3 px-3.5 py-4 sm:grid-cols-[minmax(0,1fr)_120px_96px_110px_auto] sm:items-end sm:px-4">
                           <div className="col-span-2 space-y-1 sm:col-span-1">
                             <Label htmlFor={`${r.key}-name`} className="text-xs font-light">{t("Name")}</Label>
-                            <Textarea id={`${r.key}-name`} rows={1} value={r.name} onChange={(e) => updateRow(r.key, { name: e.target.value })} className="min-h-10" aria-label={`${c.label} entry ${i + 1} name`} />
+                            <Textarea id={`${r.key}-name`} rows={1} value={r.name} onChange={(e) => updateRow(r.key, { name: e.target.value })} className="min-h-10" aria-label={t("{category} entry {number} name", { category: t(c.label), number: i + 1 })} />
                           </div>
                           <div className="space-y-1">
                             <Label htmlFor={`${r.key}-price`} className="text-xs font-light">{t("Price (₹)")}</Label>
@@ -183,7 +187,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                           </div>
                           <div className="flex h-10 items-center text-sm sm:justify-end"><Money value={entryTotal(r)} /></div>
                           <div className="flex h-10 items-center justify-end">
-                            <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${c.label} entry ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
+                            <Button type="button" variant="ghost" size="icon" aria-label={t("Remove {category} entry {number}", { category: t(c.label), number: i + 1 })} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
                               <Trash2 className="size-4" />
                             </Button>
                           </div>
@@ -200,9 +204,21 @@ export function ProjectForm({ project }: { project?: Project }) {
 
       <div className="space-y-4 lg:sticky lg:top-6">
         <FinancialSummary amount={f.project_amount} expenses={rows} />
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => window.history.back()}>{t("Cancel")}</Button>
+        <div className={project ? "hidden gap-2 sm:flex" : "flex gap-2"}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 flex-1"
+            disabled={mutation.isPending}
+            onClick={() => {
+              triggerForRoute("/dashboard");
+              void navigate({ to: "/dashboard" });
+            }}
+          >
+            {t("Cancel")}
+          </Button>
           <Button type="submit" className="h-11 flex-1" disabled={mutation.isPending}>
+            {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
             {mutation.isPending ? t("Saving…") : project ? t("Save changes") : t("Save project")}
           </Button>
         </div>
