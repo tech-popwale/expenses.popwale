@@ -45,3 +45,4 @@ use the editor.
 
 - Role approval lives in a nested pathless layout, leaving the managed session gate intact; restrictive RLS also blocks pending users from projects and expenses. Why: UI checks alone cannot protect direct requests.
 - Roles are stored separately and changed only through an authenticated, superadmin-checked database operation with expected-role conflict detection and transaction locking. Why: prevents escalation and concurrent lockout.
+- The authenticated SECURITY DEFINER role helpers are intentionally callable: role lookup avoids recursive RLS, and assignment verifies the caller before fixed writes; neither accepts SQL. Why: this is a reviewed advisor warning, not permission to remove role enforcement.
