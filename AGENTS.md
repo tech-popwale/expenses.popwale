@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Dashboard password verification uses an authenticated server function and the deployment's SUMMARY_PIN secret, never local files or a database fallback. Why: the same secure check must work on hosted domains and in preview.
 - Data access: browser Supabase client with RLS (per-user `user_id` policies); no server functions needed. Why: all data is user-owned and RLS enforces it.
 - Calculations live in `src/lib/calc.ts` with tests in `src/test/calc.test.ts`. Why: one source of truth for totals.
 - Fonts: only Neue Haas Light (300) and Roman (400) via @font-face in styles.css; medium/semibold/bold tokens map to 400. Why: only these two files are provided.

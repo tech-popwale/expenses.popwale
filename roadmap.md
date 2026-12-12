@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Configure the Lovable totals password secret and fix hosted verification; nine password and totals checks pass.
+- [ ] Live dashboard totals password on expenses.popwale.com — blocked until the owner sets SUMMARY_PIN in Vercel and deploys the updated app; authenticated live verification is unavailable for this user-managed Supabase project.
 - [x] Light-only pie chart colours and five-project dashboard pagination
 - [x] Auth (full name, email, password) + per-user projects
 - [x] Dashboard, create/edit form, details view, financial summary
