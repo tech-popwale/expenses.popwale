@@ -65,6 +65,7 @@ export const gujarati: Record<string, string> = {
   "Tap to unlock": "જોવા માટે ટૅપ કરો", "Enter password": "પાસવર્ડ નાખો", "Enter PIN to view totals": "કુલ હિસાબ જોવા માટે પાસવર્ડ નાખો",
   "Unlock": "ખોલો", "Hide": "છુપાવો", "Verifying…": "તપાસ થઈ રહી છે…", "Wrong password": "ખોટો પાસવર્ડ",
   "Unable to verify password. Please try again.": "પાસવર્ડ તપાસી શકાયો નથી. ફરી પ્રયાસ કરો.",
+  "The dashboard password is not set up on this site yet.": "આ સાઇટ પર ડેશબોર્ડ પાસવર્ડ હજી સેટ થયો નથી.",
   "Project Value": "પ્રોજેક્ટની રકમ", "Project Date": "પ્રોજેક્ટની તારીખ", "Call Now": "કૉલ કરો",
   "In Process": "ચાલુ", "Completed": "પૂર્ણ થયેલ",
   "Mark as Completed": "પૂર્ણ થયેલ કરો", "Move to In Process": "ચાલુમાં ખસેડો",

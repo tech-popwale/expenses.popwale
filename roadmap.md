@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Fix shared Neue Haas URLs for external hosting — both fonts load in the updated app and in a browser check applying corrected URLs to the external page.
-- [ ] Confirm the external domain no longer calls the removed summary-password database fallback — blocked until the updated app is deployed to Vercel; current source has no fallback, and signed-in live verification is unavailable.
+- [x] External domain no longer calls the removed summary-password database fallback — confirmed in the live bundle.
+- [x] Password check no longer needs runtime SUPABASE_* variables (the live failure: Vercel has neither).
 - [x] Configure the Lovable totals password secret and fix hosted verification; nine password and totals checks pass.
 - [ ] Live dashboard totals password on expenses.popwale.com — blocked until the owner sets SUMMARY_PIN in Vercel and deploys the updated app; authenticated live verification is unavailable for this user-managed Supabase project.
 - [x] Light-only pie chart colours and five-project dashboard pagination

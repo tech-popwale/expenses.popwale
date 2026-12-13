@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/language";
-import { verifySummaryPin } from "@/lib/summary-pin";
+import { SummaryPinNotConfiguredError, verifySummaryPin } from "@/lib/summary-pin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -63,8 +63,11 @@ export function PinUnlockDialog({
         setPin("");
         inputRef.current?.focus();
       }
-    } catch {
-      const msg = t("Unable to verify password. Please try again.");
+    } catch (error) {
+      const msg =
+        error instanceof SummaryPinNotConfiguredError
+          ? t("The dashboard password is not set up on this site yet.")
+          : t("Unable to verify password. Please try again.");
       setErrorMsg(msg);
       setShaking(true);
       setPin("");

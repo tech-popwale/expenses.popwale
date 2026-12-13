@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Uploaded Neue Haas fonts use absolute URLs on this project's Lovable asset host. Why: external deployments do not serve Lovable's relative asset paths.
-- Dashboard password verification uses an authenticated server function and the deployment's SUMMARY_PIN secret, never local files or a database fallback. Why: the same secure check must work on hosted domains and in preview.
+- Dashboard password verification is a server function that checks the caller's session itself (src/lib/summary-pin.server.ts, falling back to build-time VITE_ Supabase values) and compares against the deployment's SUMMARY_PIN secret, never local files or a database fallback; it does not use requireSupabaseAuth. Why: external hosts lack the runtime SUPABASE_* variables that middleware requires.
 - Data access: browser Supabase client with RLS (per-user `user_id` policies); no server functions needed. Why: all data is user-owned and RLS enforces it.
 - Calculations live in `src/lib/calc.ts` with tests in `src/test/calc.test.ts`. Why: one source of truth for totals.
 - Fonts: only Neue Haas Light (300) and Roman (400) via @font-face in styles.css; medium/semibold/bold tokens map to 400. Why: only these two files are provided.
