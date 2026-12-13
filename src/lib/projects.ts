@@ -22,7 +22,7 @@ export interface ProjectInput {
   project_type: string;
   other_project_type: string | null;
   city: string | null;
-  project_amount: number;
+  project_amount: number | null;
   total_sqft: number | null;
   source: string | null;
   gst_status: string | null;

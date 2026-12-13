@@ -14,5 +14,11 @@ describe("calculations", () => {
     expect(s.margin).toBeCloseTo(67.5);
   });
   it("negative profit is a loss", () => expect(summarize(100, [e("other", "x", 200, 1)]).netProfit).toBe(-100));
+  it("a project without an amount counts as zero with no margin", () => {
+    const s = summarize(null, [e("other", "x", 200, 1)]);
+    expect(s.projectAmount).toBe(0);
+    expect(s.netProfit).toBe(-200);
+    expect(s.margin).toBeNull();
+  });
   it("margin is N/A when amount is zero", () => expect(summarize(0, []).margin).toBeNull());
 });

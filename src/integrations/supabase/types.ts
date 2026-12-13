@@ -96,7 +96,7 @@ export type Database = {
           interior_name: string | null
           other_project_type: string | null
           phone_number: string
-          project_amount: number
+          project_amount: number | null
           project_name: string | null
           project_timestamp: string
           project_type: string
@@ -117,7 +117,7 @@ export type Database = {
           interior_name?: string | null
           other_project_type?: string | null
           phone_number: string
-          project_amount: number
+          project_amount?: number | null
           project_name?: string | null
           project_timestamp?: string
           project_type: string
@@ -137,7 +137,7 @@ export type Database = {
           interior_name?: string | null
           other_project_type?: string | null
           phone_number?: string
-          project_amount?: number
+          project_amount?: number | null
           project_name?: string | null
           project_timestamp?: string
           project_type?: string

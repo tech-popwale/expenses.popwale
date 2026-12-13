@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ALTER COLUMN project_amount DROP NOT NULL;

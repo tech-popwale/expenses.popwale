@@ -64,7 +64,7 @@ function View() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="break-words text-2xl sm:text-3xl">{projectLabel(p)}</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">{t("Project amount")} <Money value={Number(p.project_amount)} /></p>
+          {p.project_amount != null && (<p className="mt-1 text-sm font-light text-muted-foreground">{t("Project amount")} <Money value={Number(p.project_amount)} /></p>)}
         </div>
         <div className="flex gap-2">
           <NavButton to="/projects/$id/edit" params={{ id }} icon={<Pencil className="size-4" />} className="h-11 flex-1 sm:flex-none">{t("Edit Project")}</NavButton>

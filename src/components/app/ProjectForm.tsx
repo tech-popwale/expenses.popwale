@@ -43,7 +43,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     project_type: project?.project_type ?? "",
     other_project_type: project?.other_project_type ?? "",
     city: project?.city ?? "",
-    project_amount: project ? String(project.project_amount) : "",
+    project_amount: project?.project_amount != null ? String(project.project_amount) : "",
     total_sqft: project?.total_sqft != null ? String(project.total_sqft) : "",
     source: project?.source ?? "",
     gst_status: project?.gst_status ?? "",
@@ -70,7 +70,7 @@ export function ProjectForm({ project }: { project?: Project }) {
           project_type: f.project_type,
           other_project_type: f.project_type === "other" ? opt(f.other_project_type) : null,
           city: opt(f.city),
-          project_amount: Number(f.project_amount),
+          project_amount: f.project_amount === "" ? null : Number(f.project_amount),
           total_sqft: f.total_sqft === "" ? null : Number(f.total_sqft),
           source: opt(f.source),
           gst_status: f.gst_status || null,
@@ -127,8 +127,8 @@ export function ProjectForm({ project }: { project?: Project }) {
             <Field label={t("Source")} id="source">
               <Textarea id="source" rows={1} value={f.source} onChange={(e) => set("source")(e.target.value)} className="min-h-11" />
             </Field>
-            <Field label={t("Project Amount (₹)")} id="project_amount" required>
-              <Input id="project_amount" type="number" inputMode="decimal" min={0} step="0.01" required value={f.project_amount} onChange={(e) => set("project_amount")(e.target.value)} className="h-11" />
+            <Field label={t("Project Amount (₹)")} id="project_amount">
+              <Input id="project_amount" type="number" inputMode="decimal" min={0} step="0.01" value={f.project_amount} onChange={(e) => set("project_amount")(e.target.value)} className="h-11" />
             </Field>
             <Field label={t("Total SQFT")} id="total_sqft">
               <Input id="total_sqft" type="number" inputMode="decimal" min={0} step="0.01" value={f.total_sqft} onChange={(e) => set("total_sqft")(e.target.value)} className="h-11" />
