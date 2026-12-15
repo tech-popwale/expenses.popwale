@@ -23,4 +23,4 @@
 - [ ] Persistent language switch and Gujarati-only Poppins typography
 - [ ] Bilingual mobile/desktop checks and regression tests
 
-- [ ] Permanent user deletion with confirmation, secure account cleanup, and regression checks
+- [x] Permanent user deletion with confirmation and atomic account cleanup — 60 tests pass; live guard checks and simulated mobile/desktop checks pass. Real account deletion/login not exercised because no signed-in test account is available.
