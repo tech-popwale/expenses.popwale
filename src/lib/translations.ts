@@ -1,5 +1,14 @@
 // English source keys keep all account/project values independent of display language.
 export const gujarati: Record<string, string> = {
+  "Delete account for {email}": "{email}નું ખાતું કાઢી નાખો",
+  "Permanently delete this account?": "આ ખાતું કાયમ માટે કાઢી નાખવું છે?",
+  "Delete permanently": "કાયમ માટે કાઢી નાખો", "Deleting…": "કાઢી રહ્યા છીએ…",
+  "Account permanently deleted": "ખાતું કાયમ માટે કાઢી નાખ્યું",
+  "This permanently deletes the sign-in account, profile, role, projects and expenses. Their existing credentials will no longer work. This cannot be undone.": "આ ખાતું, પ્રોફાઇલ, ભૂમિકા, પ્રોજેક્ટ અને ખર્ચ કાયમ માટે કાઢી નાખશે. જૂની વિગતો વડે લૉગ ઇન થઈ શકશે નહીં. આ ફેરફાર પાછો લઈ શકાશે નહીં.",
+  "Only a superadmin can delete users": "ફક્ત સુપર એડમિન ખાતાં કાઢી શકે છે",
+  "You cannot delete your own account": "તમે પોતાનું ખાતું કાઢી શકતા નથી",
+  "This account was already deleted. Refresh the list": "આ ખાતું પહેલેથી કાઢી નાખ્યું છે. યાદી ફરી લાવો",
+
   "Dashboard": "ડેશબોર્ડ", "Popwale dashboard": "પોપવાલે ડેશબોર્ડ",
   "Sign in": "લૉગ ઇન કરો", "Sign In": "લૉગ ઇન કરો", "Sign out": "લૉગ આઉટ", "Signing out…": "લૉગ આઉટ થઈ રહ્યું છે…",
   "Create account": "ખાતું બનાવો", "Create one": "નવું ખાતું બનાવો", "Full name": "પૂરું નામ", "Email": "ઈમેલ", "Password": "પાસવર્ડ",

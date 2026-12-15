@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const { rpc, abortSignal } = vi.hoisted(() => ({ rpc: vi.fn(), abortSignal: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
-import { assignRole, type ManagedUser } from "@/lib/user-management";
+import { assignRole, deleteUserAccount, type ManagedUser } from "@/lib/user-management";
 const user: ManagedUser = { id: "test-user", email: "test@example.com", full_name: "Test", created_at: "2026-12-11", role: null };
 
 describe("Role assignment", () => {
@@ -21,5 +21,13 @@ describe("Role assignment", () => {
   it("surfaces authorization failures", async () => {
     abortSignal.mockResolvedValue({ error: { message: "Only a superadmin can change roles" } });
     await expect(assignRole(user, "superadmin")).rejects.toThrow("Only a superadmin");
+  });
+  it("deletes the sign-in account through the protected operation", async () => {
+    await deleteUserAccount(user.id);
+    expect(rpc).toHaveBeenCalledWith("delete_user_account", { _user_id: "test-user" });
+  });
+  it.each(["Only a superadmin can delete users", "You cannot delete your own account", "This account was already deleted. Refresh the list"])("does not report success for %s", async (message) => {
+    abortSignal.mockResolvedValue({ error: { message } });
+    await expect(deleteUserAccount(user.id)).rejects.toThrow(message);
   });
 });

@@ -22,3 +22,5 @@
 - [ ] English/Gujarati translations for all pages, forms, charts, and feedback
 - [ ] Persistent language switch and Gujarati-only Poppins typography
 - [ ] Bilingual mobile/desktop checks and regression tests
+
+- [ ] Permanent user deletion with confirmation, secure account cleanup, and regression checks

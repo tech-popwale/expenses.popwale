@@ -31,3 +31,8 @@ export async function assignRole(user: ManagedUser, role: AppRole | null) {
   const { error } = await supabase.rpc("assign_user_role", { _user_id: user.id, _role: role ?? "pending", _expected_role: user.role ?? "pending" }).abortSignal(AbortSignal.timeout(12000));
   if (error) throw new Error(error.message);
 }
+
+export async function deleteUserAccount(userId: string) {
+  const { error } = await supabase.rpc("delete_user_account", { _user_id: userId }).abortSignal(AbortSignal.timeout(12000));
+  if (error) throw new Error(error.message);
+}
