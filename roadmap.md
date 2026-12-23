@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Unbranded project PDF downloads — expense tables, profit/loss, light chart, reliable page breaks; simulated desktop/mobile downloads and PDF rendering verified.
+- [x] Compact PDF rows — verified 20–22 two-line entries per full table page; extreme long names remain complete.
 - [x] Fix shared Neue Haas URLs for external hosting — both fonts load in the updated app and in a browser check applying corrected URLs to the external page.
 - [x] External domain no longer calls the removed summary-password database fallback — confirmed in the live bundle.
 - [x] Password check no longer needs runtime SUPABASE_* variables (the live failure: Vercel has neither).

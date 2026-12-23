@@ -1,5 +1,15 @@
 // English source keys keep all account/project values independent of display language.
 export const gujarati: Record<string, string> = {
+  "Expense and profit report": "ખર્ચ અને નફાનો અહેવાલ", "Profit & Loss": "નફો અને નુકસાન",
+  "Net Loss": "ચોખ્ખું નુકસાન", "Expense breakdown": "ખર્ચનો હિસાબ", "Price": "ભાવ",
+  "Subtotal": "પેટા કુલ", "Continued": "આગળ", "No name": "નામ વગર",
+  "Not provided": "નોંધાયું નથી", "All amounts in INR": "બધી રકમ રૂપિયામાં",
+  "All amounts in INR · percentages of total expenses": "બધી રકમ રૂપિયામાં · કુલ ખર્ચની ટકાવારી",
+  "No project amount recorded; profit is calculated using zero.": "પ્રોજેક્ટની રકમ નોંધાઈ નથી; નફાની ગણતરીમાં શૂન્ય ગણ્યું છે.",
+  "Expenses, profit and chart. No branding.": "ખર્ચ, નફો અને ચાર્ટ. કોઈ બ્રાન્ડિંગ નહીં.",
+  "Your report is ready.": "તમારો અહેવાલ તૈયાર છે.", "Preparing report…": "અહેવાલ તૈયાર થઈ રહ્યો છે…",
+  "Could not prepare PDF. Please try again.": "PDF તૈયાર થઈ શક્યું નથી. ફરી પ્રયાસ કરો.",
+  "Could not download PDF. Please try again.": "PDF ડાઉનલોડ થઈ શક્યું નથી. ફરી પ્રયાસ કરો.",
   "Delete account for {email}": "{email}નું ખાતું કાઢી નાખો",
   "Permanently delete this account?": "આ ખાતું કાયમ માટે કાઢી નાખવું છે?",
   "Delete permanently": "કાયમ માટે કાઢી નાખો", "Deleting…": "કાઢી રહ્યા છીએ…",

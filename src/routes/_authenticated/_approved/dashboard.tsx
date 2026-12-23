@@ -2,7 +2,7 @@ import { useLanguage, Text } from "@/lib/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Calendar, CheckCircle2, ChevronLeft, ChevronRight, Eye, EyeOff, FileDown, Loader2, Lock, Pencil, Phone, Plus, RotateCcw, Search } from "lucide-react";
+import { Calendar, CheckCircle2, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, Lock, Pencil, Phone, Plus, RotateCcw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { projectsQuery, projectLabel, type Project } from "@/lib/projects";
 import { getStoredProjectStatuses, resolveProjectStatus, updateProjectStatus, type ProjectStatus } from "@/lib/project-status";
@@ -11,6 +11,7 @@ import { paginateProjects } from "@/lib/project-pagination";
 import { Money } from "@/components/app/Money";
 import { NavButton } from "@/components/app/NavButton";
 import { PinUnlockDialog } from "@/components/app/PinUnlockDialog";
+import { PdfDownloadButton } from "@/components/app/PdfDownloadButton";
 import { SUMMARY_AUTO_LOCK_MS, SummaryStats } from "@/components/app/SummaryStats";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +63,6 @@ function Dashboard() {
   const [statusTab, setStatusTab] = useState<ProjectStatus>("in_process");
   const [completedUnlocked, setCompletedUnlocked] = useState(false);
   const [completedPinOpen, setCompletedPinOpen] = useState(false);
-  const [pdfDownloadingId, setPdfDownloadingId] = useState<string | null>(null);
   const [localStatuses, setLocalStatuses] = useState<Record<string, ProjectStatus>>(() => getStoredProjectStatuses());
 
   useEffect(() => {
@@ -137,15 +137,6 @@ function Dashboard() {
     setCompletedUnlocked(false);
     setStatusTab("in_process");
     void navigate({ search: (prev) => ({ ...prev, page: 1 }), replace: true });
-  };
-
-  const handleDownloadPdf = (projectId: string) => {
-    if (pdfDownloadingId === projectId) return;
-    setPdfDownloadingId(projectId);
-    window.setTimeout(() => {
-      setPdfDownloadingId((current) => (current === projectId ? null : current));
-      toast.info(t("PDF download coming soon"));
-    }, 300);
   };
 
   return (
@@ -308,16 +299,7 @@ function Dashboard() {
                       <NavButton to="/projects/$id" params={{ id: p.id }} icon={<Eye className="size-3.5 shrink-0" />} variant="outline" className="h-10 min-w-0 bg-card px-2.5 text-xs shadow-none">
                         <span className="truncate">{t("View Details")}</span>
                       </NavButton>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={pdfDownloadingId === p.id}
-                        onClick={() => handleDownloadPdf(p.id)}
-                        className="h-10 min-w-0 bg-card px-2.5 text-xs shadow-none"
-                      >
-                        {pdfDownloadingId === p.id ? <Loader2 className="size-3.5 shrink-0 animate-spin" /> : <FileDown className="size-3.5 shrink-0" />}
-                        <span className="truncate">{t("PDF")}</span>
-                      </Button>
+                      <PdfDownloadButton project={p} className="h-10 min-w-0 bg-card px-2.5 text-xs shadow-none" />
                       <NavButton to="/projects/$id/edit" params={{ id: p.id }} icon={<Pencil className="size-3.5 shrink-0" />} className="h-10 shrink-0 px-3.5 text-xs shadow-none">
                         {t("Edit")}
                       </NavButton>
@@ -398,18 +380,7 @@ function Dashboard() {
                               title={t("View Details")}
                               className="size-8 gap-0 rounded-full bg-card p-0 shadow-none"
                             />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              disabled={pdfDownloadingId === p.id}
-                              onClick={() => handleDownloadPdf(p.id)}
-                              aria-label={t("Download PDF")}
-                              title={t("Download PDF")}
-                              className="size-8 gap-0 rounded-full bg-card p-0 shadow-none"
-                            >
-                              {pdfDownloadingId === p.id ? <Loader2 className="size-3.5 animate-spin" /> : <FileDown className="size-3.5" />}
-                            </Button>
+                            <PdfDownloadButton project={p} iconOnly className="size-8 gap-0 rounded-full bg-card p-0 shadow-none" />
                             <NavButton
                               to="/projects/$id/edit"
                               params={{ id: p.id }}

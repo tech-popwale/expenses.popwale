@@ -9,6 +9,7 @@ import { NavButton } from "@/components/app/NavButton";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { FinancialSummary } from "@/components/app/FinancialSummary";
+import { PdfDownloadButton } from "@/components/app/PdfDownloadButton";
 import { projectQuery, projectLabel, deleteProject } from "@/lib/projects";
 import { CATEGORIES, PROJECT_TYPES, entryTotal } from "@/lib/calc";
 
@@ -67,6 +68,7 @@ function View() {
           {p.project_amount != null && (<p className="mt-1 text-sm font-light text-muted-foreground">{t("Project amount")} <Money value={Number(p.project_amount)} /></p>)}
         </div>
         <div className="flex gap-2">
+          <PdfDownloadButton project={p} className="h-11" />
           <NavButton to="/projects/$id/edit" params={{ id }} icon={<Pencil className="size-4" />} className="h-11 flex-1 sm:flex-none">{t("Edit Project")}</NavButton>
           <AlertDialog>
             <AlertDialogTrigger asChild>

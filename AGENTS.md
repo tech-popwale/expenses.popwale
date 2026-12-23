@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Project PDFs are generated lazily in the browser with pdf-lib, using shared calculations and measured page layout rather than DOM screenshots. Why: keeps private data local, the initial bundle small, and table page breaks predictable.
 - Uploaded Neue Haas fonts use absolute URLs on this project's Lovable asset host. Why: external deployments do not serve Lovable's relative asset paths.
 - Dashboard password verification is a server function that checks the caller's session itself (src/lib/summary-pin.server.ts, falling back to build-time VITE_ Supabase values) and compares against the deployment's SUMMARY_PIN secret, never local files or a database fallback; it does not use requireSupabaseAuth. Why: external hosts lack the runtime SUPABASE_* variables that middleware requires.
 - Data access: browser Supabase client with RLS (per-user `user_id` policies); no server functions needed. Why: all data is user-owned and RLS enforces it.
