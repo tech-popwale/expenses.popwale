@@ -1,5 +1,10 @@
 // English source keys keep all account/project values independent of display language.
 export const gujarati: Record<string, string> = {
+  "Reference": "રેફરન્સ", "Choose reference": "રેફરન્સ પસંદ કરો",
+  "Meta": "મેટા", "Insta": "ઇન્સ્ટા", "BNI": "BNI", "Google": "ગૂગલ",
+  "Remarks": "નોંધ", "Enter reference details": "રેફરન્સની વિગતો લખો",
+  "Enter remarks for Other reference": "અન્ય રેફરન્સ માટે નોંધ લખો",
+  "Choose a valid reference": "યોગ્ય રેફરન્સ પસંદ કરો",
   "Expense and profit report": "ખર્ચ અને નફાનો અહેવાલ", "Profit & Loss": "નફો અને નુકસાન",
   "Net Loss": "ચોખ્ખું નુકસાન", "Expense breakdown": "ખર્ચનો હિસાબ", "Price": "ભાવ",
   "Subtotal": "પેટા કુલ", "Continued": "આગળ", "No name": "નામ વગર",

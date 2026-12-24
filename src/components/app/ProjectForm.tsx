@@ -16,6 +16,8 @@ import { saveProject, type Expense, type Project } from "@/lib/projects";
 import { FinancialSummary } from "./FinancialSummary";
 import { ProjectDatePicker } from "./ProjectDatePicker";
 import { normalizePhoneNumber, phoneNumberSchema } from "@/lib/project-validation";
+import { parseReference, serializeReference } from "@/lib/project-reference";
+import { ReferenceField } from "./ReferenceField";
 
 type Row = Expense & { key: string };
 let seq = 0;
@@ -45,7 +47,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     city: project?.city ?? "",
     project_amount: project?.project_amount != null ? String(project.project_amount) : "",
     total_sqft: project?.total_sqft != null ? String(project.total_sqft) : "",
-    source: project?.source ?? "",
+    ...parseReference(project?.source),
     gst_status: project?.gst_status ?? "",
   });
   const [rows, setRows] = useState<Row[]>(() =>
@@ -72,7 +74,7 @@ export function ProjectForm({ project }: { project?: Project }) {
           city: opt(f.city),
           project_amount: f.project_amount === "" ? null : Number(f.project_amount),
           total_sqft: f.total_sqft === "" ? null : Number(f.total_sqft),
-          source: opt(f.source),
+          source: serializeReference(f.reference, f.remarks),
           gst_status: f.gst_status || null,
         },
         rows.filter(isComplete),
@@ -93,6 +95,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     const phone = phoneNumberSchema.safeParse(f.phone_number);
     if (!phone.success) return void toast.error(t("Phone number must contain exactly 10 digits"));
     if (!f.project_type) return void toast.error(t("Choose a project type"));
+    if (f.reference === "Other" && !f.remarks.trim()) return void toast.error(t("Enter remarks for Other reference"));
     const incomplete = rows.filter((r) => !isComplete(r) && (r.name || r.price !== "" || r.quantity !== ""));
     if (incomplete.length) return void toast.error(t("Some expense entries are incomplete. Fill in Name, Price and QTY or remove them."));
     mutation.mutate();
@@ -124,9 +127,7 @@ export function ProjectForm({ project }: { project?: Project }) {
             <Field label={t("City")} id="city">
               <Textarea id="city" rows={1} value={f.city} onChange={(e) => set("city")(e.target.value)} className="min-h-11" />
             </Field>
-            <Field label={t("Source")} id="source">
-              <Textarea id="source" rows={1} value={f.source} onChange={(e) => set("source")(e.target.value)} className="min-h-11" />
-            </Field>
+            <ReferenceField value={f.reference} remarks={f.remarks} onChange={set("reference")} onRemarksChange={set("remarks")} />
             <Field label={t("Project Amount (₹)")} id="project_amount">
               <Input id="project_amount" type="number" inputMode="decimal" min={0} step="0.01" value={f.project_amount} onChange={(e) => set("project_amount")(e.target.value)} className="h-11" />
             </Field>

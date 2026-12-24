@@ -12,6 +12,7 @@ import { FinancialSummary } from "@/components/app/FinancialSummary";
 import { PdfDownloadButton } from "@/components/app/PdfDownloadButton";
 import { projectQuery, projectLabel, deleteProject } from "@/lib/projects";
 import { CATEGORIES, PROJECT_TYPES, entryTotal } from "@/lib/calc";
+import { referenceLabel } from "@/lib/project-reference";
 
 export const Route = createFileRoute("/_authenticated/_approved/projects/$id")({
   head: () => ({ meta: [ { title: "Project Details · Popwale" }, { name: "description", content: "Project details, expenses and financial summary." }, { property: "og:title", content: "Project Details · Popwale" }, { property: "og:description", content: "Project details, expenses and financial summary." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
@@ -55,7 +56,7 @@ function View() {
     [t("Interior"), p.interior === null ? null : p.interior ? t("Yes") : t("No")],
     [t("Interior Name"), p.interior ? p.interior_name : null],
     [t("Total SQFT"), p.total_sqft != null ? String(p.total_sqft) : null],
-    [t("Source"), p.source],
+    [t("Reference"), referenceLabel(p.source, t)],
     [t("GST Status"), p.gst_status === "with_gst" ? t("With GST") : p.gst_status === "without_gst" ? t("Without GST") : null],
   ];
 
